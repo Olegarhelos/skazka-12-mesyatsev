@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Оживающие картинки · Сказка 12 месяцев · 2027</title>
-  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <script src="https://aframe.io/releases/1.4.2/aframe.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
   <style>
     * { box-sizing: border-box; }
@@ -15,7 +15,7 @@
       height: 100%;
       overflow: hidden;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      background: #060f1f;
+      background: transparent !important;
       color: #fff;
     }
     .hud-top {
@@ -33,7 +33,7 @@
     .hud-top a, .hud-pill {
       pointer-events: auto;
       background: rgba(6, 15, 31, 0.84);
-      border: 1px solid rgba(255, 209, 102, 0.48);
+      border: 1px solid rgba(255, 209, 102, 0.55);
       color: #fff;
       padding: 8px 12px;
       border-radius: 12px;
@@ -45,7 +45,7 @@
     .hud-pill {
       color: #ffd166;
       text-align: right;
-      max-width: 65%;
+      max-width: 68%;
     }
     .hud-bottom {
       position: fixed;
@@ -93,12 +93,25 @@
       padding: 10px 16px;
       border-radius: 12px;
       text-decoration: none;
+      margin: 4px;
+    }
+    .btn-secondary {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(124, 224, 255, 0.45);
+      color: #fff;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 9px 14px;
+      border-radius: 12px;
+      text-decoration: none;
+      margin: 4px;
     }
     .fallback-box {
       position: fixed;
       inset: 0;
       z-index: 1200;
-      background: #071324;
+      background: rgba(7, 19, 36, 0.96);
       display: none;
       flex-direction: column;
       align-items: center;
@@ -112,7 +125,7 @@
 <body>
   <div class="hud-top">
     <a href="./index.html">⬅️ В сказку</a>
-    <div class="hud-pill" id="statusPill">Наведите камеру на любую из 4 картинок</div>
+    <div class="hud-pill" id="statusPill">⏳ Запускаю камеру и распознавание...</div>
   </div>
 
   <div class="hud-bottom">
@@ -124,18 +137,21 @@
   </div>
 
   <div class="fallback-box" id="fallbackBox">
-    <h2 style="color:#ffd166; font-family:Georgia,serif;">Не удалось загрузить AR-движок</h2>
-    <p style="color:#bfd2e8; max-width:360px; line-height:1.5;">
-      Проверьте доступ к интернету или откройте встроенный режим охоты без внешних скриптов.
+    <h2 id="fbTitle" style="color:#ffd166; font-family:Georgia,serif; margin-bottom:10px;">Не удалось запустить камеру</h2>
+    <p id="fbText" style="color:#bfd2e8; max-width:390px; line-height:1.5; margin-bottom:14px;">
+      Разрешите доступ к камере в браузере (значок замка в адресной строке). Если вы открыли эту страницу на компьютере без веб-камеры — откройте её на телефоне Android и наведите на 4 картинки-постера на экране ПК!
     </p>
-    <a class="found-btn" href="./index.html?mode=hunt">🌸 Перейти в охоту за подснежниками</a>
+    <div>
+      <a class="found-btn" href="./qr-print.html">🖼️ Открыть 4 картинки-постера</a>
+      <a class="btn-secondary" href="./index.html?mode=hunt">🌸 В охоту за подснежниками</a>
+    </div>
   </div>
 
   <a-scene
     id="arScene"
-    mindar-image="imageTargetSrc: ./targets/targets.mind; maxTrack: 1; uiLoading: yes; uiScanning: yes;"
+    mindar-image="imageTargetSrc: ./targets/targets.mind; maxTrack: 1; filterMinCF: 0.0001; filterBeta: 0.001;"
     color-space="sRGB"
-    renderer="colorManagement: true, physicallyCorrectLights: true"
+    renderer="colorManagement: true, physicallyCorrectLights"
     vr-mode-ui="enabled: false"
     device-orientation-permission-ui="enabled: false">
 
@@ -146,41 +162,41 @@
       <a-asset-item id="modelSheep" src="./models/sheep2027.glb"></a-asset-item>
     </a-assets>
 
-    <a-light type="ambient" intensity="1.0" color="#ffffff"></a-light>
-    <a-light type="directional" position="1 2 2" intensity="1.2" color="#fff6e0"></a-light>
+    <a-light type="ambient" intensity="1.15" color="#ffffff"></a-light>
+    <a-light type="directional" position="1 2 2" intensity="1.35" color="#fff6e0"></a-light>
 
     <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
 
     <!-- Target 0: Часы 12 месяцев -> 3D Ёлка -->
     <a-entity id="target0" mindar-image-target="targetIndex: 0">
-      <a-ring position="0 0 0.02" radius-inner="0.42" radius-outer="0.47" color="#ffd166"
+      <a-ring position="0 0 0.02" radius-inner="0.40" radius-outer="0.46" color="#ffd166"
               animation="property: rotation; to: 0 0 360; loop: true; dur: 8000; easing: linear"></a-ring>
-      <a-gltf-model src="#modelTree" position="0 -0.35 0.08" scale="0.72 0.72 0.72" rotation="15 0 0"
-                    animation="property: rotation; to: 15 360 0; loop: true; dur: 9000; easing: linear"></a-gltf-model>
+      <a-gltf-model src="#modelTree" position="0 -0.35 0.08" scale="0.78 0.78 0.78" rotation="18 0 0"
+                    animation="property: rotation; to: 18 360 0; loop: true; dur: 9000; easing: linear"></a-gltf-model>
     </a-entity>
 
     <!-- Target 1: Зимний лес -> 3D Корзина подснежников -->
     <a-entity id="target1" mindar-image-target="targetIndex: 1">
-      <a-ring position="0 0 0.02" radius-inner="0.42" radius-outer="0.47" color="#7ce0ff"
+      <a-ring position="0 0 0.02" radius-inner="0.40" radius-outer="0.46" color="#7ce0ff"
               animation="property: scale; from: 0.95 0.95 0.95; to: 1.08 1.08 1.08; dir: alternate; loop: true; dur: 1400"></a-ring>
-      <a-gltf-model src="#modelSnowdrops" position="0 -0.25 0.12" scale="1.45 1.45 1.45" rotation="20 0 0"
-                    animation="property: rotation; to: 20 360 0; loop: true; dur: 10000; easing: linear"></a-gltf-model>
+      <a-gltf-model src="#modelSnowdrops" position="0 -0.24 0.12" scale="1.55 1.55 1.55" rotation="22 0 0"
+                    animation="property: rotation; to: 22 360 0; loop: true; dur: 10000; easing: linear"></a-gltf-model>
     </a-entity>
 
     <!-- Target 2: Костёр 12 месяцев -> 3D Костёр -->
     <a-entity id="target2" mindar-image-target="targetIndex: 2">
-      <a-ring position="0 0 0.02" radius-inner="0.42" radius-outer="0.48" color="#ff8e3c"
+      <a-ring position="0 0 0.02" radius-inner="0.40" radius-outer="0.47" color="#ff8e3c"
               animation="property: scale; from: 0.96 0.96 0.96; to: 1.10 1.10 1.10; dir: alternate; loop: true; dur: 900"></a-ring>
-      <a-gltf-model src="#modelCampfire" position="0 -0.22 0.10" scale="1.25 1.25 1.25" rotation="20 0 0"
-                    animation="property: rotation; to: 20 360 0; loop: true; dur: 9000; easing: linear"></a-gltf-model>
+      <a-gltf-model src="#modelCampfire" position="0 -0.22 0.10" scale="1.35 1.35 1.35" rotation="22 0 0"
+                    animation="property: rotation; to: 22 360 0; loop: true; dur: 9000; easing: linear"></a-gltf-model>
     </a-entity>
 
     <!-- Target 3: Овечка 2027 -> 3D Огненная Овечка 2027 -->
     <a-entity id="target3" mindar-image-target="targetIndex: 3">
-      <a-ring position="0 0 0.02" radius-inner="0.42" radius-outer="0.48" color="#ffd166"
+      <a-ring position="0 0 0.02" radius-inner="0.40" radius-outer="0.47" color="#ffd166"
               animation="property: rotation; to: 0 0 -360; loop: true; dur: 7000; easing: linear"></a-ring>
-      <a-gltf-model src="#modelSheep" position="0 -0.28 0.12" scale="1.45 1.45 1.45" rotation="12 0 0"
-                    animation__rot="property: rotation; to: 12 360 0; loop: true; dur: 8000; easing: linear"
+      <a-gltf-model src="#modelSheep" position="0 -0.28 0.12" scale="1.55 1.55 1.55" rotation="14 0 0"
+                    animation__rot="property: rotation; to: 14 360 0; loop: true; dur: 8000; easing: linear"
                     animation__bob="property: position; from: 0 -0.30 0.12; to: 0 -0.20 0.12; dir: alternate; loop: true; dur: 1100; easing: easeInOutQuad"></a-gltf-model>
     </a-entity>
   </a-scene>
@@ -200,11 +216,42 @@
       const foundDesc = document.getElementById("foundDesc");
       const foundLink = document.getElementById("foundLink");
       const fallbackBox = document.getElementById("fallbackBox");
+      const fbTitle = document.getElementById("fbTitle");
+      const fbText = document.getElementById("fbText");
+      const arScene = document.getElementById("arScene");
+
+      let isReady = false;
 
       if (typeof AFRAME === "undefined") {
+        fbTitle.textContent = "Не загрузился AR-движок";
+        fbText.textContent = "Проверьте интернет-соединение или откройте встроенную охоту за подснежниками.";
         fallbackBox.classList.add("visible");
         return;
       }
+
+      const watchdog = setTimeout(() => {
+        if (!isReady) {
+          statusPill.textContent = "⚠️ Камера запускается дольше обычного...";
+        }
+      }, 15000);
+
+      arScene.addEventListener("arReady", () => {
+        isReady = true;
+        clearTimeout(watchdog);
+        console.info("MindAR arReady");
+        statusPill.textContent = "📷 Камера готова! Наведите на одну из 4 картинок";
+      });
+
+      arScene.addEventListener("arError", (ev) => {
+        clearTimeout(watchdog);
+        console.warn("MindAR arError", ev && ev.detail);
+        const detail = ev && ev.detail ? String(ev.detail.error || ev.detail) : "";
+        statusPill.textContent = "⚠️ Ошибка камеры";
+        if (detail) {
+          fbText.textContent = "Не удалось включить камеру (" + detail + "). Разрешите доступ к камере в настройках браузера или откройте эту страницу на смартфоне Android и наведите на 4 картинки-постера на мониторе.";
+        }
+        fallbackBox.classList.add("visible");
+      });
 
       function playMagicTone() {
         try {
@@ -241,7 +288,7 @@
           playMagicTone();
         });
         el.addEventListener("targetLost", () => {
-          statusPill.textContent = "Наведите камеру на любую из 4 картинок";
+          if (isReady) statusPill.textContent = "📷 Камера готова! Наведите на одну из 4 картинок";
         });
       });
     })();
