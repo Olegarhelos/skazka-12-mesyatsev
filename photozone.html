@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>AR-фотозона · Сказка 12 месяцев · 2027</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/4.0.0/model-viewer.min.js"></script>
+  <style>
+    .pz-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .pz-tab {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--muted);
+      border-radius: 13px;
+      padding: 10px 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pz-tab.active {
+      background: linear-gradient(135deg, rgba(67, 181, 255, 0.3), rgba(38, 120, 255, 0.35));
+      border-color: var(--cyan);
+      color: #fff;
+    }
+    .pz-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      max-height: 60dvh;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #071324;
+      touch-action: none;
+      margin-bottom: 12px;
+    }
+    .pz-stage video,
+    .pz-stage canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .hero-picker {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .hero-chip {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.07);
+      color: var(--text);
+      border-radius: 12px;
+      padding: 8px 4px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .hero-chip.active {
+      background: rgba(255, 209, 102, 0.22);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .controls-row input[type="range"] {
+      flex: 1;
+      min-width: 120px;
+      accent-color: #ffd166;
+    }
+    model-viewer {
+      width: 100%;
+      height: 52dvh;
+      min-height: 320px;
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      background: radial-gradient(circle at 50% 35%, #19365c 0%, #081426 85%);
+      margin-bottom: 12px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-title">Сказка 12 месяцев · 2027</div>
+      <div class="brand-sub">Отдельная AR-фотозона</div>
+    </div>
+    <div class="topbar-right">
+      <a class="btn btn-ghost btn-sm" href="./index.html">⬅️ К квесту</a>
+    </div>
+  </header>
+
+  <main class="page-wrap">
+    <div class="pz-tabs">
+      <button class="pz-tab active" id="tabCamBtn" type="button">📸 AR-фото в камере</button>
+      <button class="pz-tab" id="tab3dBtn" type="button">🧊 3D в комнате (Android AR)</button>
+    </div>
+
+    <!-- Hero Selector shared by both tabs -->
+    <div class="hero-picker" id="heroPicker">
+      <button class="hero-chip active" data-hero="tree" type="button"><span style="font-size:20px;">🎄</span><span>Ёлка</span></button>
+      <button class="hero-chip" data-hero="campfire" type="button"><span style="font-size:20px;">🔥</span><span>Костёр</span></button>
+      <button class="hero-chip" data-hero="snowdrops" type="button"><span style="font-size:20px;">🌸</span><span>Подснежники</span></button>
+      <button class="hero-chip" data-hero="sheep2027" type="button"><span style="font-size:20px;">🐑</span><span>Овечка 2027</span></button>
+    </div>
+
+    <!-- TAB 1: Live Camera AR Photozone -->
+    <section id="panelCam" class="card" style="padding: 14px;">
+      <div class="pz-stage" id="pzStage">
+        <video id="pzVideo" autoplay playsinline muted></video>
+        <canvas id="pzCanvas"></canvas>
+      </div>
+
+      <div class="controls-row">
+        <span>Размер героя:</span>
+        <input id="scaleSlider" type="range" min="0.5" max="2.1" step="0.05" value="1.05" />
+      </div>
+
+      <div class="controls-row">
+        <button class="btn btn-ghost btn-sm" id="flipCamBtn" type="button">🔄 Сменить камеру</button>
+        <button class="btn btn-ghost btn-sm" id="toggleSnowBtn" type="button">❄️ Снег: вкл</button>
+        <button class="btn btn-ghost btn-sm" id="toggleFrameBtn" type="button">🖼️ Рамка: вкл</button>
+      </div>
+
+      <p style="font-size:12px; margin-bottom:10px;">
+        Подсказка: перетаскивайте 3D-фигуру пальцем по экрану, чтобы поставить её на стол, пол или ладонь.
+      </p>
+
+      <button class="btn btn-gold" id="snapBtn" type="button" style="width:100%;">
+        📸 Сделать фото на память
+      </button>
+    </section>
+
+    <!-- TAB 2: Native Android 3D AR via model-viewer -->
+    <section id="panel3d" class="card hidden" style="padding: 14px;">
+      <p style="font-size:13px; margin-bottom:10px;">
+        Покрутите 3D-модель пальцем и нажмите кнопку ниже — на Android откроется камера для установки фигуры прямо на пол вашей комнаты.
+      </p>
+
+      <model-viewer
+        id="mv"
+        src="./models/tree.glb"
+        alt="Новогодняя 3D-фигура сказки 12 месяцев"
+        ar
+        ar-modes="webxr scene-viewer quick-look"
+        ar-scale="auto"
+        camera-controls
+        auto-rotate
+        shadow-intensity="1"
+        exposure="1.05">
+        <button slot="ar-button" class="btn btn-gold" style="position:absolute; left:12px; right:12px; bottom:12px;">
+          ✨ Поставить 3D в свою комнату (AR)
+        </button>
+      </model-viewer>
+
+      <div id="mvFallbackNotice" class="hidden" style="font-size:13px; color:#ffd166; margin-bottom:8px;">
+        ⚠️ Внешний 3D-просмотрщик не загрузился (нет доступа к скрипту Google). Воспользуйтесь первой вкладкой «📸 AR-фото в камере» — она работает без внешних сервисов!
+      </div>
+
+      <div style="font-size:12px; color:var(--muted);">
+        Совет: для режима «Поставить в комнату» откройте страницу в браузере <strong>Chrome на Android</strong> (по протоколу <code>https://</code> на GitHub Pages) и медленно направьте камеру на пол.
+      </div>
+    </section>
+  </main>
+
+  <!-- Captured Photo Modal -->
+  <div id="photoModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2 style="margin-bottom:10px;">📸 Готово!</h2>
+      <img id="capturedImg" alt="Новогоднее AR-фото" />
+      <div class="btn-stack">
+        <a id="downloadPhotoBtn" class="btn btn-gold" download="skazka-12-mesyatsev-2027.png">💾 Сохранить PNG</a>
+        <button id="sharePhotoBtn" class="btn btn-primary hidden" type="button">📤 Поделиться</button>
+        <button id="closeModalBtn" class="btn btn-ghost btn-sm" type="button">Сделать ещё фото</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="./photozone.js"></script>
+</body>
+</html>

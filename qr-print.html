@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Лист QR-кодов · Сказка 12 месяцев · 2027</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 18px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #0b192e;
+      color: #f3f8ff;
+    }
+    .controls {
+      max-width: 960px;
+      margin: 0 auto 18px;
+      background: #122848;
+      border: 1px solid rgba(160, 220, 255, 0.25);
+      border-radius: 16px;
+      padding: 16px;
+    }
+    h1 { margin: 0 0 8px; font-size: 20px; color: #ffd166; }
+    p { margin: 0 0 10px; font-size: 14px; color: #c7dbf0; line-height: 1.45; }
+    .url-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    input[type="text"] {
+      flex: 1;
+      min-width: 240px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(160, 220, 255, 0.35);
+      background: #081426;
+      color: #fff;
+      font-size: 14px;
+    }
+    button, .btn-link {
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-gold { background: #ffd166; color: #1c1304; }
+    .btn-blue { background: #2b7fff; color: #fff; }
+    .btn-ghost { background: rgba(255,255,255,0.1); color: #fff; }
+
+    .grid {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+    }
+    .qr-card {
+      background: #ffffff;
+      color: #0b192e;
+      border-radius: 16px;
+      padding: 14px;
+      text-align: center;
+      border: 3px dashed #3b82f6;
+      break-inside: avoid;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+    .qr-badge {
+      background: #0b192e;
+      color: #ffd166;
+      font-size: 11px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+    .qr-title {
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .qr-desc {
+      font-size: 12px;
+      color: #3a4f6b;
+      line-height: 1.35;
+    }
+    .qr-card canvas {
+      width: 210px;
+      height: 210px;
+      image-rendering: pixelated;
+    }
+    .qr-url {
+      font-size: 10px;
+      color: #64748b;
+      word-break: break-all;
+    }
+
+    @media print {
+      body { background: #fff; color: #000; padding: 0; }
+      .controls, .no-print { display: none !important; }
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 10mm;
+      }
+      .qr-card {
+        border: 2px dashed #666;
+        padding: 8mm;
+      }
+      .qr-card canvas {
+        width: 48mm;
+        height: 48mm;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="controls">
+    <h1>🖨️ Готовые QR-коды «Сказка 12 месяцев · 2027»</h1>
+    <p>
+      Если вы открыли эту страницу по ссылке <strong>GitHub Pages</strong> (<code>https://...</code>), адрес подставится сам. Для домашней пробы сканируйте коды прямо с экрана ноутбука телефоном Android, а для класса нажмите <strong>«Распечатать лист А4»</strong>.
+    </p>
+    <div class="url-row">
+      <input id="baseUrlInput" type="text" placeholder="https://olegarhelos.github.io/skazka-12-mesyatsev/" />
+      <button class="btn-blue" id="rebuildBtn" type="button">Обновить QR-коды</button>
+      <button class="btn-gold" id="printBtn" type="button">🖨️ Распечатать лист А4</button>
+      <a class="btn-link btn-ghost" href="./index.html">⬅️ В игру</a>
+    </div>
+    <p id="warnLocal" style="color:#ffd166; display:none; margin-bottom:0;">
+      ⚠️ Сейчас страница открыта локально с диска. Чтобы камера и QR-коды работали на телефоне, загрузите папку на GitHub Pages и вставьте в поле выше ваш <code>https://...</code> адрес!
+    </p>
+  </div>
+
+  <div class="grid" id="qrGrid"></div>
+
+  <script src="./qr.js"></script>
+  <script>
+    (function () {
+      const CARDS = [
+        {
+          badge: "ВХОД В КЛАСС · ВАРИАНТ 1 (AR)",
+          title: "🌸 Охота за подснежниками",
+          desc: "Наведите камеру вокруг класса и поймайте 5 волшебных находок (как Pokémon GO)!",
+          path: "index.html?mode=hunt",
+          file: "qr-0-hunt.png",
+        },
+        {
+          badge: "ЗОНА 1 · ЧАСЫ 12 МЕСЯЦЕВ",
+          title: "🕰️ Глава 1: Полночь у часов",
+          desc: "Стена у двери. Отсканируйте, послушайте сказку и получите Лепесток Января.",
+          path: "index.html?zone=1",
+          file: "qr-1-zone1.png",
+        },
+        {
+          badge: "ЗОНА 2 · ОКНО И ЗИМНИЙ ЛЕС",
+          title: "🌲 Глава 2: Зимний лес",
+          desc: "Подоконник с вытынанками и овечками 2027. Найдите ответ на загадку Февраля.",
+          path: "index.html?zone=2",
+          file: "qr-2-zone2.png",
+        },
+        {
+          badge: "ЗОНА 3 · ЭКРАН И КОСТЁР",
+          title: "🔥 Глава 3: Костёр у доски",
+          desc: "Рядом с ТВ-костром. Раздуйте пламя 12 месяцев и откройте поздравление.",
+          path: "index.html?zone=3",
+          file: "qr-3-zone3.png",
+        },
+        {
+          badge: "ЗОНА 4 · КЛАССНЫЙ УГОЛОК",
+          title: "📮 Глава 4: Сундук 2027",
+          desc: "У «Почты 12 месяцев». Получите личное предсказание на 2027 год и салют!",
+          path: "index.html?zone=4",
+          file: "qr-4-zone4.png",
+        },
+        {
+          badge: "ОТДЕЛЬНО · ВАРИАНТ 2",
+          title: "📸 AR-фотозона 3D",
+          desc: "Поставьте 3D-ёлку, костёр, подснежники или овечку 2027 у себя в комнате и сделайте фото!",
+          path: "photozone.html",
+          file: "qr-5-photozone.png",
+        },
+      ];
+
+      const input = document.getElementById("baseUrlInput");
+      const grid = document.getElementById("qrGrid");
+      const warnLocal = document.getElementById("warnLocal");
+
+      function detectBaseUrl() {
+        const href = window.location.href;
+        if (href.startsWith("http://") || href.startsWith("https://")) {
+          return href.replace(/[^/]*(\?.*)?$/, "");
+        }
+        warnLocal.style.display = "block";
+        return "https://olegarhelos.github.io/skazka-12-mesyatsev/";
+      }
+
+      function normalizeBase(u) {
+        let s = (u || "").trim();
+        if (!s.endsWith("/")) s += "/";
+        return s;
+      }
+
+      function renderAll() {
+        const base = normalizeBase(input.value);
+        grid.innerHTML = "";
+
+        CARDS.forEach((c) => {
+          const fullUrl = base + c.path;
+          const card = document.createElement("div");
+          card.className = "qr-card";
+
+          const canvas = document.createElement("canvas");
+          window.QRCodeGen.renderToCanvas(canvas, fullUrl, { size: 240, quiet: 4 });
+
+          card.innerHTML = `
+            <div class="qr-badge">${c.badge}</div>
+            <div class="qr-title">${c.title}</div>
+            <div class="qr-desc">${c.desc}</div>
+          `;
+          card.appendChild(canvas);
+
+          const urlDiv = document.createElement("div");
+          urlDiv.className = "qr-url";
+          urlDiv.textContent = fullUrl;
+          card.appendChild(urlDiv);
+
+          const dlBtn = document.createElement("button");
+          dlBtn.type = "button";
+          dlBtn.className = "btn-blue no-print";
+          dlBtn.style.fontSize = "12px";
+          dlBtn.style.padding = "7px 12px";
+          dlBtn.textContent = "💾 Скачать PNG";
+          dlBtn.addEventListener("click", () => {
+            const a = document.createElement("a");
+            a.download = c.file;
+            a.href = canvas.toDataURL("image/png");
+            a.click();
+          });
+          card.appendChild(dlBtn);
+
+          grid.appendChild(card);
+        });
+      }
+
+      input.value = detectBaseUrl();
+      renderAll();
+
+      document.getElementById("rebuildBtn").addEventListener("click", renderAll);
+      document.getElementById("printBtn").addEventListener("click", () => window.print());
+    })();
+  </script>
+</body>
+</html>
