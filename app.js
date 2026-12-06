@@ -1267,6 +1267,7 @@
   const huntCompleteBanner = document.getElementById("huntCompleteBanner");
   const huntGyroBtn = document.getElementById("huntGyroBtn");
   const huntModeToggleBtn = document.getElementById("huntModeToggleBtn");
+  const huntCamRetryBtn = document.getElementById("huntCamRetryBtn");
 
   const catchModal = document.getElementById("catchModal");
   const catchBadge = document.getElementById("catchBadge");
@@ -1379,6 +1380,73 @@
     if (!wasMoved) checkHuntTap(e.clientX, e.clientY);
   });
 
+  function explainCameraErrorShort(err) {
+    const name = err && err.name ? err.name : "Error";
+    if (!window.isSecureContext) return "Нужен HTTPS-адрес сайта.";
+    if (name === "NoMediaDevices" || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      return "Мини-браузер/сканер блокирует камеру. Нажмите ⋮ → «Открыть в Chrome»!";
+    }
+    if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+      return "Запрещён доступ к камере. Разрешите его у замка в адресной строке и нажмите «📷 Вкл. камеру».";
+    }
+    if (name === "NotReadableError" || name === "TrackStartError") {
+      return "Камера занята другим приложением. Закройте сканер и нажмите «📷 Вкл. камеру».";
+    }
+    return `Камера недоступна (${name}) — двигайте экран пальцем или нажмите «📷 Вкл. камеру».`;
+  }
+
+  async function openHuntCameraStream() {
+    if (huntStream) {
+      huntStream.getTracks().forEach((tr) => tr.stop());
+      huntStream = null;
+    }
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      const e = new Error("mediaDevices unavailable");
+      e.name = "NoMediaDevices";
+      throw e;
+    }
+    const candidates = [
+      { video: { facingMode: { ideal: "environment" } }, audio: false },
+      { video: { facingMode: "environment" }, audio: false },
+      { video: true, audio: false },
+    ];
+    let lastErr = null;
+    for (const c of candidates) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia(c);
+        huntVideo.muted = true;
+        huntVideo.playsInline = true;
+        huntVideo.srcObject = stream;
+        await huntVideo.play().catch(() => {});
+        return stream;
+      } catch (err) {
+        lastErr = err;
+        if (err && (err.name === "NotAllowedError" || err.name === "PermissionDeniedError" || err.name === "NotReadableError")) {
+          throw err;
+        }
+      }
+    }
+    throw lastErr || new Error("Camera unavailable");
+  }
+
+  function startHuntCamera() {
+    huntCamRetryBtn.classList.add("hidden");
+    openHuntCameraStream()
+      .then((stream) => {
+        huntStream = stream;
+        hasCamera = true;
+        huntCamRetryBtn.classList.add("hidden");
+      })
+      .catch((err) => {
+        hasCamera = false;
+        huntCamRetryBtn.classList.remove("hidden");
+        showHuntToast(`📷 ${explainCameraErrorShort(err)}`);
+      });
+  }
+
+  huntCamRetryBtn.addEventListener("click", startHuntCamera);
+  window.addEventListener("pagehide", stopHuntCamera);
+
   function stopHuntCamera() {
     closeCatchChallenge();
     if (huntRaf) { cancelAnimationFrame(huntRaf); huntRaf = null; }
@@ -1386,6 +1454,7 @@
       huntStream.getTracks().forEach((tr) => tr.stop());
       huntStream = null;
     }
+    huntVideo.srcObject = null;
     window.removeEventListener("deviceorientation", handleOrientation);
     hasCamera = false;
   }
@@ -1409,19 +1478,7 @@
     resizeHuntCanvas();
     baseAlpha = null;
     enableGyro();
-
-    if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
-      navigator.mediaDevices
-        .getUserMedia({ video: { facingMode: { ideal: "environment" } }, audio: false })
-        .then((stream) => {
-          huntStream = stream;
-          huntVideo.srcObject = stream;
-          hasCamera = true;
-        })
-        .catch(() => { hasCamera = false; });
-    } else {
-      hasCamera = false;
-    }
+    startHuntCamera();
 
     if (!huntRaf) huntRaf = requestAnimationFrame(renderHunt);
   }

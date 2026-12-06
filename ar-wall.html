@@ -85,13 +85,16 @@
       margin-bottom: 10px;
     }
     .found-btn {
+      appearance: none;
+      border: none;
+      cursor: pointer;
       display: inline-block;
       background: linear-gradient(135deg, #ffe08a, #f2a649);
       color: #1c1203;
       font-weight: 800;
-      font-size: 14px;
-      padding: 10px 16px;
-      border-radius: 12px;
+      font-size: 15px;
+      padding: 12px 20px;
+      border-radius: 14px;
       text-decoration: none;
       margin: 4px;
     }
@@ -107,11 +110,11 @@
       text-decoration: none;
       margin: 4px;
     }
-    .fallback-box {
+    .overlay-box {
       position: fixed;
       inset: 0;
       z-index: 1200;
-      background: rgba(7, 19, 36, 0.96);
+      background: radial-gradient(circle at 50% 25%, #16335e 0%, #071324 85%);
       display: none;
       flex-direction: column;
       align-items: center;
@@ -119,13 +122,26 @@
       padding: 24px;
       text-align: center;
     }
-    .fallback-box.visible { display: flex; }
+    .overlay-box.visible { display: flex; }
+    .err-code {
+      font-family: monospace;
+      font-size: 12px;
+      color: #ff9f9f;
+      background: rgba(255, 107, 107, 0.14);
+      border: 1px solid rgba(255, 107, 107, 0.35);
+      border-radius: 10px;
+      padding: 6px 10px;
+      margin-bottom: 12px;
+      max-width: 390px;
+      word-break: break-word;
+      display: none;
+    }
   </style>
 </head>
 <body>
   <div class="hud-top">
     <a href="./index.html">⬅️ В сказку</a>
-    <div class="hud-pill" id="statusPill">⏳ Запускаю камеру и распознавание...</div>
+    <div class="hud-pill" id="statusPill">Нажмите «Включить AR-камеру»</div>
   </div>
 
   <div class="hud-bottom">
@@ -136,20 +152,34 @@
     </div>
   </div>
 
-  <div class="fallback-box" id="fallbackBox">
-    <h2 id="fbTitle" style="color:#ffd166; font-family:Georgia,serif; margin-bottom:10px;">Не удалось запустить камеру</h2>
-    <p id="fbText" style="color:#bfd2e8; max-width:390px; line-height:1.5; margin-bottom:14px;">
-      Разрешите доступ к камере в браузере (значок замка в адресной строке). Если вы открыли эту страницу на компьютере без веб-камеры — откройте её на телефоне Android и наведите на 4 картинки-постера на экране ПК!
+  <!-- Start Gesture Overlay (Required on many Android browsers) -->
+  <div class="overlay-box visible" id="startOverlay">
+    <div style="font-size:44px; margin-bottom:10px;">🪄</div>
+    <h2 style="color:#ffd166; font-family:Georgia,serif; margin:0 0 10px;">Оживающие картинки на стене</h2>
+    <p style="color:#cfe0f5; max-width:380px; line-height:1.5; margin:0 0 16px; font-size:15px;">
+      Нажмите кнопку ниже, разрешите доступ к камере и наведите телефон на любую из 4 картинок-постеров.
     </p>
+    <button class="found-btn" id="startArBtn" type="button">📷 Включить AR-камеру</button>
+    <p style="color:#9eb7d4; max-width:360px; font-size:12px; line-height:1.45; margin-top:14px;">
+      Если вы открыли ссылку из QR-сканера, Telegram или ВКонтакте — нажмите <strong>⋮</strong> (три точки) и выберите <strong>«Открыть в Chrome»</strong>.
+    </p>
+  </div>
+
+  <!-- Error / Diagnostics Overlay -->
+  <div class="overlay-box" id="fallbackBox">
+    <h2 id="fbTitle" style="color:#ffd166; font-family:Georgia,serif; margin:0 0 10px;">Камера не запустилась</h2>
+    <p id="fbText" style="color:#bfd2e8; max-width:390px; line-height:1.5; margin:0 0 12px; font-size:14px;"></p>
+    <div class="err-code" id="fbErrCode"></div>
     <div>
-      <a class="found-btn" href="./qr-print.html">🖼️ Открыть 4 картинки-постера</a>
-      <a class="btn-secondary" href="./index.html?mode=hunt">🌸 В охоту за подснежниками</a>
+      <button class="found-btn" id="retryArBtn" type="button">🔄 Повторить</button>
+      <a class="btn-secondary" href="./qr-print.html">🖼️ 4 картинки</a>
+      <a class="btn-secondary" href="./index.html?mode=hunt">🌸 В охоту</a>
     </div>
   </div>
 
   <a-scene
     id="arScene"
-    mindar-image="imageTargetSrc: ./targets/targets.mind; maxTrack: 1; filterMinCF: 0.0001; filterBeta: 0.001;"
+    mindar-image="imageTargetSrc: ./targets/targets.mind; autoStart: false; maxTrack: 1; filterMinCF: 0.0001; filterBeta: 0.001;"
     color-space="sRGB"
     renderer="colorManagement: true, physicallyCorrectLights"
     vr-mode-ui="enabled: false"
@@ -215,25 +245,158 @@
       const foundTitle = document.getElementById("foundTitle");
       const foundDesc = document.getElementById("foundDesc");
       const foundLink = document.getElementById("foundLink");
+      const startOverlay = document.getElementById("startOverlay");
+      const startArBtn = document.getElementById("startArBtn");
+      const retryArBtn = document.getElementById("retryArBtn");
       const fallbackBox = document.getElementById("fallbackBox");
       const fbTitle = document.getElementById("fbTitle");
       const fbText = document.getElementById("fbText");
+      const fbErrCode = document.getElementById("fbErrCode");
       const arScene = document.getElementById("arScene");
 
+      let arSystem = null;
       let isReady = false;
+      let watchdog = null;
+
+      function showError(title, msg, code) {
+        clearTimeout(watchdog);
+        startOverlay.classList.remove("visible");
+        fbTitle.textContent = title;
+        fbText.textContent = msg;
+        if (code) {
+          fbErrCode.textContent = code;
+          fbErrCode.style.display = "block";
+        } else {
+          fbErrCode.style.display = "none";
+        }
+        fallbackBox.classList.add("visible");
+        statusPill.textContent = "⚠️ Камера недоступна";
+      }
 
       if (typeof AFRAME === "undefined") {
-        fbTitle.textContent = "Не загрузился AR-движок";
-        fbText.textContent = "Проверьте интернет-соединение или откройте встроенную охоту за подснежниками.";
-        fallbackBox.classList.add("visible");
+        showError(
+          "Не загрузился AR-движок",
+          "Проверьте интернет-соединение или откройте встроенную охоту за подснежниками.",
+          "AFRAME undefined"
+        );
         return;
       }
 
-      const watchdog = setTimeout(() => {
-        if (!isReady) {
-          statusPill.textContent = "⚠️ Камера запускается дольше обычного...";
+      arScene.addEventListener("loaded", () => {
+        arSystem = arScene.systems && arScene.systems["mindar-image-system"];
+      });
+
+      function explainCameraError(err) {
+        const name = err && err.name ? err.name : "Error";
+        const msg = err && err.message ? err.message : String(err || "");
+        const code = `${name}${msg ? ": " + msg : ""}`;
+
+        if (!window.isSecureContext) {
+          return {
+            title: "Нужен безопасный адрес HTTPS",
+            text: "Откройте страницу по ссылке https://olegarhelos.github.io/skazka-12-mesyatsev/ar-wall.html.",
+            code,
+          };
         }
-      }, 15000);
+        if (name === "NoMediaDevices" || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          return {
+            title: "Этот мини-браузер блокирует камеру",
+            text: "Вы открыли ссылку внутри QR-сканера, Telegram или ВКонтакте. Нажмите ⋮ (три точки в углу) и выберите «Открыть в Chrome»!",
+            code,
+          };
+        }
+        if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+          return {
+            title: "Доступ к камере запрещён",
+            text: "Нажмите на значок замка / настроек слева от адреса сайта и разрешите «Камера», затем нажмите «Повторить».",
+            code,
+          };
+        }
+        if (name === "NotReadableError" || name === "TrackStartError") {
+          return {
+            title: "Камера занята другим приложением",
+            text: "Закройте приложение QR-сканера или фонарик и нажмите «Повторить».",
+            code,
+          };
+        }
+        if (name === "NotFoundError" || name === "DevicesNotFoundError") {
+          return {
+            title: "Камера не найдена",
+            text: "На этом устройстве не обнаружена камера. Откройте эту ссылку на телефоне Android и наведите на 4 картинки-постера на экране ПК.",
+            code,
+          };
+        }
+        return {
+          title: "Камера не запустилась",
+          text: "Попробуйте открыть страницу в обычном браузере Chrome на Android и разрешить доступ к камере.",
+          code,
+        };
+      }
+
+      async function probeCamera() {
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          const e = new Error("navigator.mediaDevices.getUserMedia is unavailable");
+          e.name = "NoMediaDevices";
+          throw e;
+        }
+        const candidates = [
+          { video: { facingMode: { ideal: "environment" } }, audio: false },
+          { video: { facingMode: "environment" }, audio: false },
+          { video: true, audio: false },
+        ];
+        let lastErr = null;
+        for (const c of candidates) {
+          try {
+            const stream = await navigator.mediaDevices.getUserMedia(c);
+            stream.getTracks().forEach((t) => t.stop());
+            return true;
+          } catch (err) {
+            lastErr = err;
+            if (err && (err.name === "NotAllowedError" || err.name === "PermissionDeniedError" || err.name === "NotReadableError")) {
+              throw err;
+            }
+          }
+        }
+        throw lastErr || new Error("Camera unavailable");
+      }
+
+      async function startAR() {
+        startArBtn.disabled = true;
+        startArBtn.textContent = "⏳ Включаю камеру...";
+        fallbackBox.classList.remove("visible");
+        statusPill.textContent = "⏳ Запускаю камеру и распознавание...";
+
+        try {
+          await probeCamera();
+          // Give Android Camera HAL a moment to release probe stream before MindAR opens it
+          await new Promise((r) => setTimeout(r, 180));
+
+          if (!arSystem) {
+            arSystem = arScene.systems && arScene.systems["mindar-image-system"];
+          }
+          if (!arSystem) {
+            throw new Error("mindar-image-system is not ready yet");
+          }
+
+          startOverlay.classList.remove("visible");
+          watchdog = setTimeout(() => {
+            if (!isReady) {
+              statusPill.textContent = "⏳ Долгая загрузка, подождите ещё...";
+            }
+          }, 15000);
+
+          await arSystem.start();
+        } catch (err) {
+          console.warn("MindAR start failed:", err);
+          startArBtn.disabled = false;
+          startArBtn.textContent = "📷 Включить AR-камеру";
+          const info = explainCameraError(err);
+          showError(info.title, info.text, info.code);
+        }
+      }
+
+      startArBtn.addEventListener("click", startAR);
+      retryArBtn.addEventListener("click", startAR);
 
       arScene.addEventListener("arReady", () => {
         isReady = true;
@@ -245,12 +408,21 @@
       arScene.addEventListener("arError", (ev) => {
         clearTimeout(watchdog);
         console.warn("MindAR arError", ev && ev.detail);
-        const detail = ev && ev.detail ? String(ev.detail.error || ev.detail) : "";
-        statusPill.textContent = "⚠️ Ошибка камеры";
-        if (detail) {
-          fbText.textContent = "Не удалось включить камеру (" + detail + "). Разрешите доступ к камере в настройках браузера или откройте эту страницу на смартфоне Android и наведите на 4 картинки-постера на мониторе.";
-        }
-        fallbackBox.classList.add("visible");
+        const detail = ev && ev.detail ? (ev.detail.error || ev.detail) : "arError";
+        const info = explainCameraError(typeof detail === "object" ? detail : new Error(String(detail)));
+        showError(info.title, info.text, info.code);
+      });
+
+      window.addEventListener("pagehide", () => {
+        try {
+          if (arSystem && typeof arSystem.stop === "function") arSystem.stop();
+        } catch {}
+        document.querySelectorAll("video").forEach((v) => {
+          if (v.srcObject) {
+            v.srcObject.getTracks().forEach((t) => t.stop());
+            v.srcObject = null;
+          }
+        });
       });
 
       function playMagicTone() {

@@ -40,6 +40,9 @@
   const pzVideo = document.getElementById("pzVideo");
   const pzCanvas = document.getElementById("pzCanvas");
   const ctx = pzCanvas.getContext("2d");
+  const pzCamStatus = document.getElementById("pzCamStatus");
+  const pzCamMsg = document.getElementById("pzCamMsg");
+  const pzCamRetryBtn = document.getElementById("pzCamRetryBtn");
 
   const scaleSlider = document.getElementById("scaleSlider");
   const resetTransformBtn = document.getElementById("resetTransformBtn");
@@ -103,27 +106,70 @@
   });
 
   // ---------- Camera Start / Flip ----------
-  async function startCamera() {
+  function stopCamera() {
     if (camStream) {
       camStream.getTracks().forEach((t) => t.stop());
       camStream = null;
     }
+    pzVideo.srcObject = null;
+    hasCamera = false;
+  }
+
+  function explainCameraErr(err) {
+    const name = err && err.name ? err.name : "Error";
+    if (!window.isSecureContext) return "Нужен HTTPS-адрес сайта.";
+    if (name === "NoMediaDevices" || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      return "Встроенный браузер блокирует камеру: нажмите ⋮ → «Открыть в Chrome»!";
+    }
+    if (name === "NotAllowedError" || name === "PermissionDeniedError") {
+      return `Доступ к камере запрещён (${name}). Разрешите камеру у замка и нажмите «Вкл. камеру».`;
+    }
+    if (name === "NotReadableError" || name === "TrackStartError") {
+      return `Камера занята другим приложением (${name}). Закройте сканер и нажмите «Вкл. камеру».`;
+    }
+    return `Не удалось включить камеру (${name}). Откройте в Chrome и нажмите «Вкл. камеру».`;
+  }
+
+  async function startCamera() {
+    stopCamera();
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      hasCamera = false;
+      const e = new Error("mediaDevices unavailable");
+      e.name = "NoMediaDevices";
+      pzCamMsg.textContent = explainCameraErr(e);
+      pzCamStatus.classList.remove("hidden");
       return;
     }
-    try {
-      camStream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: facingMode } },
-        audio: false,
-      });
-      pzVideo.srcObject = camStream;
-      pzVideo.style.transform = facingMode === "user" ? "scaleX(-1)" : "none";
-      hasCamera = true;
-    } catch {
-      hasCamera = false;
+    const candidates = [
+      { video: { facingMode: { ideal: facingMode } }, audio: false },
+      { video: { facingMode: facingMode }, audio: false },
+      { video: true, audio: false },
+    ];
+    let lastErr = null;
+    for (const c of candidates) {
+      try {
+        camStream = await navigator.mediaDevices.getUserMedia(c);
+        pzVideo.muted = true;
+        pzVideo.playsInline = true;
+        pzVideo.srcObject = camStream;
+        pzVideo.style.transform = facingMode === "user" ? "scaleX(-1)" : "none";
+        await pzVideo.play().catch(() => {});
+        hasCamera = true;
+        pzCamStatus.classList.add("hidden");
+        return;
+      } catch (err) {
+        lastErr = err;
+        if (err && (err.name === "NotAllowedError" || err.name === "PermissionDeniedError" || err.name === "NotReadableError")) {
+          break;
+        }
+      }
     }
+    hasCamera = false;
+    pzCamMsg.textContent = explainCameraErr(lastErr);
+    pzCamStatus.classList.remove("hidden");
   }
+
+  pzCamRetryBtn.addEventListener("click", startCamera);
+  window.addEventListener("pagehide", stopCamera);
 
   flipCamBtn.addEventListener("click", () => {
     facingMode = facingMode === "environment" ? "user" : "environment";
