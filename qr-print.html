@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Лист QR-кодов · Сказка 12 месяцев · 2027</title>
+  <title>QR-коды и Оживающие картинки · Сказка 12 месяцев · 2027</title>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -14,21 +14,18 @@
       color: #f3f8ff;
     }
     .controls {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto 18px;
       background: #122848;
-      border: 1px solid rgba(160, 220, 255, 0.25);
+      border: 1px solid rgba(255, 209, 102, 0.35);
       border-radius: 16px;
       padding: 16px;
     }
-    h1 { margin: 0 0 8px; font-size: 20px; color: #ffd166; }
+    h1, h2 { margin: 0 0 8px; color: #ffd166; font-family: Georgia, serif; }
+    h1 { font-size: 21px; }
+    h2 { font-size: 18px; margin-top: 24px; text-align: center; }
     p { margin: 0 0 10px; font-size: 14px; color: #c7dbf0; line-height: 1.45; }
-    .url-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
-    }
+    .url-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
     input[type="text"] {
       flex: 1;
       min-width: 240px;
@@ -56,10 +53,10 @@
     .btn-ghost { background: rgba(255,255,255,0.1); color: #fff; }
 
     .grid {
-      max-width: 960px;
+      max-width: 980px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
       gap: 14px;
     }
     .qr-card {
@@ -73,7 +70,7 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 8px;
+      gap: 7px;
     }
     .qr-badge {
       background: #0b192e;
@@ -83,106 +80,136 @@
       padding: 4px 10px;
       border-radius: 999px;
     }
-    .qr-title {
-      font-size: 16px;
-      font-weight: 800;
+    .qr-title { font-size: 15px; font-weight: 800; }
+    .qr-desc { font-size: 12px; color: #3a4f6b; line-height: 1.35; }
+    .qr-card canvas { width: 205px; height: 205px; image-rendering: pixelated; }
+    .qr-url { font-size: 10px; color: #64748b; word-break: break-all; }
+
+    .posters-grid {
+      max-width: 980px;
+      margin: 14px auto 0;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 16px;
     }
-    .qr-desc {
-      font-size: 12px;
-      color: #3a4f6b;
-      line-height: 1.35;
+    .poster-card {
+      background: #122848;
+      border: 1px solid rgba(255, 209, 102, 0.35);
+      border-radius: 16px;
+      padding: 10px;
+      text-align: center;
+      break-inside: avoid;
     }
-    .qr-card canvas {
-      width: 210px;
-      height: 210px;
-      image-rendering: pixelated;
-    }
-    .qr-url {
-      font-size: 10px;
-      color: #64748b;
-      word-break: break-all;
+    .poster-card img {
+      width: 100%;
+      max-width: 340px;
+      border-radius: 10px;
+      display: block;
+      margin: 0 auto 8px;
     }
 
     @media print {
       body { background: #fff; color: #000; padding: 0; }
       .controls, .no-print { display: none !important; }
-      .grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 10mm;
-      }
-      .qr-card {
-        border: 2px dashed #666;
-        padding: 8mm;
-      }
-      .qr-card canvas {
-        width: 48mm;
-        height: 48mm;
-      }
+      h2 { color: #000; page-break-before: always; }
+      .grid { grid-template-columns: repeat(2, 1fr); gap: 8mm; }
+      .qr-card { border: 2px dashed #666; padding: 6mm; }
+      .qr-card canvas { width: 44mm; height: 44mm; }
+      .posters-grid { grid-template-columns: repeat(2, 1fr); gap: 8mm; }
+      .poster-card { background: #fff; border: 1px solid #999; padding: 4mm; }
+      .poster-card img { max-width: 100%; }
     }
   </style>
 </head>
 <body>
   <div class="controls">
-    <h1>🖨️ Готовые QR-коды «Сказка 12 месяцев · 2027»</h1>
+    <h1>🖨️ QR-коды и Оживающие картинки «Сказка 12 месяцев · 2027»</h1>
     <p>
-      Если вы открыли эту страницу по ссылке <strong>GitHub Pages</strong> (<code>https://...</code>), адрес подставится сам. Для домашней пробы сканируйте коды прямо с экрана ноутбука телефоном Android, а для класса нажмите <strong>«Распечатать лист А4»</strong>.
+      Наведите камеру Android на любой QR-код прямо с экрана ПК или распечатайте лист А4. Ниже также находятся <strong>4 оживающие картинки-постера</strong> — откройте QR «Оживающие картинки на стене» и наведите камеру на любой постер!
     </p>
     <div class="url-row">
       <input id="baseUrlInput" type="text" placeholder="https://olegarhelos.github.io/skazka-12-mesyatsev/" />
       <button class="btn-blue" id="rebuildBtn" type="button">Обновить QR-коды</button>
       <button class="btn-gold" id="printBtn" type="button">🖨️ Распечатать лист А4</button>
-      <a class="btn-link btn-ghost" href="./index.html">⬅️ В игру</a>
+      <a class="btn-link btn-ghost" href="./index.html">⬅️ В сказку</a>
     </div>
     <p id="warnLocal" style="color:#ffd166; display:none; margin-bottom:0;">
-      ⚠️ Сейчас страница открыта локально с диска. Чтобы камера и QR-коды работали на телефоне, загрузите папку на GitHub Pages и вставьте в поле выше ваш <code>https://...</code> адрес!
+      ⚠️ Страница открыта локально — QR-коды автоматически настроены на ваш адрес GitHub Pages.
     </p>
   </div>
 
   <div class="grid" id="qrGrid"></div>
+
+  <h2>🪄 4 оживающие картинки для стен (откройте QR «Оживающие картинки» и наведите на рисунок!)</h2>
+  <div class="posters-grid">
+    <div class="poster-card">
+      <img src="./targets/card1_clock.png" alt="Часы 12 месяцев" />
+      <a class="btn-link btn-blue no-print" href="./targets/card1_clock.png" download>💾 Скачать картинку 1</a>
+    </div>
+    <div class="poster-card">
+      <img src="./targets/card2_forest.png" alt="Зимний лес" />
+      <a class="btn-link btn-blue no-print" href="./targets/card2_forest.png" download>💾 Скачать картинку 2</a>
+    </div>
+    <div class="poster-card">
+      <img src="./targets/card3_campfire.png" alt="Костёр 12 месяцев" />
+      <a class="btn-link btn-blue no-print" href="./targets/card3_campfire.png" download>💾 Скачать картинку 3</a>
+    </div>
+    <div class="poster-card">
+      <img src="./targets/card4_sheep.png" alt="Огненная Овечка 2027" />
+      <a class="btn-link btn-blue no-print" href="./targets/card4_sheep.png" download>💾 Скачать картинку 4</a>
+    </div>
+  </div>
 
   <script src="./qr.js"></script>
   <script>
     (function () {
       const CARDS = [
         {
-          badge: "ВХОД В КЛАСС · ВАРИАНТ 1 (AR)",
+          badge: "ЖИВЫЕ КАРТИНКИ · MINDAR",
+          title: "🪄 Оживающие картинки на стене",
+          desc: "Наведите камеру на 4 постера ниже (как в Гарри Поттере) — прямо поверх них оживут 3D-сцены!",
+          path: "ar-wall.html",
+          file: "qr-ar-wall.png",
+        },
+        {
+          badge: "ВХОД В КЛАСС · КАМЕРА AR",
           title: "🌸 Охота за подснежниками",
-          desc: "Наведите камеру вокруг класса и поймайте 5 волшебных находок (как Pokémon GO)!",
+          desc: "Ловите подснежники с мини-испытаниями вокруг комнаты по мере прохождения глав.",
           path: "index.html?mode=hunt",
           file: "qr-0-hunt.png",
         },
         {
-          badge: "ЗОНА 1 · ЧАСЫ 12 МЕСЯЦЕВ",
-          title: "🕰️ Глава 1: Полночь у часов",
-          desc: "Стена у двери. Отсканируйте, послушайте сказку и получите Лепесток Января.",
+          badge: "ГЛАВА 1 · ЧАСЫ 12 МЕСЯЦЕВ",
+          title: "🕰️ Переведите стрелки на 12:00",
+          desc: "Живые часы у двери: переведите стрелку пальцем на полночь и зажгите северное сияние!",
           path: "index.html?zone=1",
           file: "qr-1-zone1.png",
         },
         {
-          badge: "ЗОНА 2 · ОКНО И ЗИМНИЙ ЛЕС",
-          title: "🌲 Глава 2: Зимний лес",
-          desc: "Подоконник с вытынанками и овечками 2027. Найдите ответ на загадку Февраля.",
+          badge: "ГЛАВА 2 · ОКНО И ЗИМНИЙ ЛЕС",
+          title: "🌲 Разгребите сугроб в лесу",
+          desc: "Наклоняйте телефон и сотрите сугроб пальцем, чтобы найти живой подснежник.",
           path: "index.html?zone=2",
           file: "qr-2-zone2.png",
         },
         {
-          badge: "ЗОНА 3 · ЭКРАН И КОСТЁР",
-          title: "🔥 Глава 3: Костёр у доски",
-          desc: "Рядом с ТВ-костром. Раздуйте пламя 12 месяцев и откройте поздравление.",
+          badge: "ГЛАВА 3 · ЭКРАН И КОСТЁР",
+          title: "🔥 Костёр 12 братьев-месяцев",
+          desc: "Раздуйте пламя на поляне и осветите всех двенадцать братьев-месяцев.",
           path: "index.html?zone=3",
           file: "qr-3-zone3.png",
         },
         {
-          badge: "ЗОНА 4 · КЛАССНЫЙ УГОЛОК",
-          title: "📮 Глава 4: Сундук 2027",
-          desc: "У «Почты 12 месяцев». Получите личное предсказание на 2027 год и салют!",
+          badge: "ГЛАВА 4 · КЛАССНЫЙ УГОЛОК",
+          title: "📮 Живой сундук 2027",
+          desc: "Откройте сундук с Огненной Овечкой 2027 и получите предсказание!",
           path: "index.html?zone=4",
           file: "qr-4-zone4.png",
         },
         {
           badge: "ОТДЕЛЬНО · ВАРИАНТ 2",
-          title: "📸 AR-фотозона 3D",
-          desc: "Поставьте 3D-ёлку, костёр, подснежники или овечку 2027 у себя в комнате и сделайте фото!",
+          title: "📸 AR-фотозона 3D + Корона",
+          desc: "Поставьте 3D-фигуру в комнате или примерьте снежную корону для селфи.",
           path: "photozone.html",
           file: "qr-5-photozone.png",
         },
@@ -210,32 +237,27 @@
       function renderAll() {
         const base = normalizeBase(input.value);
         grid.innerHTML = "";
-
         CARDS.forEach((c) => {
           const fullUrl = base + c.path;
           const card = document.createElement("div");
           card.className = "qr-card";
-
           const canvas = document.createElement("canvas");
-          window.QRCodeGen.renderToCanvas(canvas, fullUrl, { size: 240, quiet: 4 });
-
+          window.QRCodeGen.renderToCanvas(canvas, fullUrl, { size: 225, quiet: 4 });
           card.innerHTML = `
             <div class="qr-badge">${c.badge}</div>
             <div class="qr-title">${c.title}</div>
             <div class="qr-desc">${c.desc}</div>
           `;
           card.appendChild(canvas);
-
           const urlDiv = document.createElement("div");
           urlDiv.className = "qr-url";
           urlDiv.textContent = fullUrl;
           card.appendChild(urlDiv);
-
           const dlBtn = document.createElement("button");
           dlBtn.type = "button";
           dlBtn.className = "btn-blue no-print";
           dlBtn.style.fontSize = "12px";
-          dlBtn.style.padding = "7px 12px";
+          dlBtn.style.padding = "6px 12px";
           dlBtn.textContent = "💾 Скачать PNG";
           dlBtn.addEventListener("click", () => {
             const a = document.createElement("a");
@@ -244,14 +266,12 @@
             a.click();
           });
           card.appendChild(dlBtn);
-
           grid.appendChild(card);
         });
       }
 
       input.value = detectBaseUrl();
       renderAll();
-
       document.getElementById("rebuildBtn").addEventListener("click", renderAll);
       document.getElementById("printBtn").addEventListener("click", () => window.print());
     })();

@@ -12,12 +12,13 @@
   <header class="topbar">
     <div class="brand">
       <div class="brand-title">Сказка 12 месяцев · 2027</div>
-      <div class="brand-sub" id="subHeader">Новогоднее чудо в классе</div>
+      <div class="brand-sub" id="subHeader">Живая книга чудес</div>
     </div>
     <div class="topbar-right">
-      <div class="pill" id="hudSnowdrops" title="Пойманные подснежники">🌸 0/5</div>
-      <div class="pill" id="hudZones" title="Пройденные зоны">✨ 0/4</div>
-      <button class="icon-btn" id="soundToggle" type="button" aria-label="Звук">🔊</button>
+      <div class="pill" id="hudSnowdrops" title="Найденные подснежники">🌸 0/5</div>
+      <div class="pill" id="hudZones" title="Ожившие главы">✨ 0/4</div>
+      <button class="icon-btn" id="musicToggle" type="button" title="Музыкальная шкатулка" aria-label="Музыка">🎵</button>
+      <button class="icon-btn" id="soundToggle" type="button" title="Озвучка и эффекты" aria-label="Звук">🔊</button>
     </div>
   </header>
 
@@ -26,41 +27,44 @@
     <!-- Home View -->
     <section id="viewHome" class="hidden">
       <div class="card hero-card">
-        <div class="badge">❄️ Интерактивная сказка · Варианты 1 и 3</div>
-        <h1>Добро пожаловать в сказку «12 месяцев»!</h1>
+        <div class="badge">✨ Версия 2.0 · Живая сказочная книга</div>
+        <h1>Сказка «12 месяцев» оживает у вас в руках</h1>
         <p class="lead">
-          Сканируйте QR-коды по кабинету (или проверяйте прямо дома в комнате): ловите волшебные подснежники в камере и проходите 4 главы у костра братьев-месяцев.
+          Проходите 4 живые интерактивные главы по зонам класса, открывайте и ловите в камере редкие подснежники с мини-испытаниями, оживляйте постеры на стенах и делайте фото с 3D-героями!
         </p>
 
         <div class="petals-row" id="homePetals"></div>
 
         <div class="btn-stack">
+          <button class="btn btn-gold" id="goZonesBtn" type="button">
+            📖 Открыть Живую книгу (с Главы 1)
+          </button>
           <button class="btn btn-primary" id="goHuntBtn" type="button">
             🌸 Охота за подснежниками (камера AR)
           </button>
-          <button class="btn btn-gold" id="goZonesBtn" type="button">
-            🗺️ Квест по 4 зонам (начать с Зоны 1)
-          </button>
+          <a class="btn btn-magic" href="./ar-wall.html">
+            🪄 Оживающие картинки на стене (как в Гарри Поттере)
+          </a>
           <a class="btn btn-pine" href="./photozone.html">
-            📸 AR-фотозона 2027 (отдельно)
+            📸 AR-фотозона 2027 (фильтры + 3D в комнате)
           </a>
           <a class="btn btn-ghost btn-sm" href="./qr-print.html">
-            🖨️ Открыть лист QR-кодов (для теста / печати)
+            🖨️ Лист QR-кодов и 4 картинки для стен
           </a>
           <button class="btn btn-ghost btn-sm" id="resetBtn" type="button">
-            🔄 Начать заново (сбросить прогресс)
+            🔄 Начать сказку заново
           </button>
         </div>
       </div>
     </section>
 
-    <!-- 4-Zone Quest View -->
+    <!-- 4-Zone Interactive Chapters View -->
     <section id="viewZone" class="hidden">
       <div class="zone-tabs" id="zoneTabs">
-        <button class="zone-tab" data-zone="1" type="button">🕰️<span>Зона 1</span></button>
-        <button class="zone-tab" data-zone="2" type="button">🌲<span>Зона 2</span></button>
-        <button class="zone-tab" data-zone="3" type="button">🔥<span>Зона 3</span></button>
-        <button class="zone-tab" data-zone="4" type="button">📮<span>Зона 4</span></button>
+        <button class="zone-tab" data-zone="1" type="button">🕰️<span>Глава 1</span></button>
+        <button class="zone-tab" data-zone="2" type="button">🌲<span>Глава 2</span></button>
+        <button class="zone-tab" data-zone="3" type="button">🔥<span>Глава 3</span></button>
+        <button class="zone-tab" data-zone="4" type="button">📮<span>Глава 4</span></button>
       </div>
 
       <div class="card" id="zoneCard"></div>
@@ -68,8 +72,8 @@
       <div class="card" style="padding: 12px 14px;">
         <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between; align-items:center;">
           <button class="btn btn-ghost btn-sm" id="backHomeBtn" type="button">🏠 В меню</button>
-          <button class="btn btn-primary btn-sm" id="openHuntFromZoneBtn" type="button">🌸 В камеру (поймать ещё)</button>
-          <a class="btn btn-pine btn-sm" href="./photozone.html">📸 AR-фотозона</a>
+          <button class="btn btn-primary btn-sm" id="openHuntFromZoneBtn" type="button">🌸 В охоту AR</button>
+          <a class="btn btn-magic btn-sm" href="./ar-wall.html">🪄 Оживить постеры</a>
         </div>
       </div>
     </section>
@@ -82,7 +86,7 @@
 
     <div class="hunt-hud-top">
       <div class="hunt-hint-pill" id="huntHint">
-        Поворачивайте телефон по комнате и нажимайте на светящиеся подснежники!
+        Поворачивайтесь по комнате и ищите светящийся подснежник!
       </div>
       <canvas id="radarCanvas" class="radar-box" width="86" height="86"></canvas>
     </div>
@@ -91,23 +95,36 @@
       <div id="huntToast" class="hunt-toast hidden"></div>
       <div id="huntCompleteBanner" class="hunt-toast hidden" style="border-color: #3dd68c;">
         <div style="font-weight:800; color:#ffd166; margin-bottom:6px;">
-          🎉 Все 5 сказочных находок в корзине!
+          🎉 Все 5 сказочных находок собраны!
         </div>
         <div style="font-size:13px; margin-bottom:10px;">
-          Теперь можно пройти 4 главы квеста по зонам или сделать фото с 3D-героями в AR-фотозоне.
+          Откройте финал сказки в Главе 4 или сфотографируйтесь в AR-фотозоне!
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-gold btn-sm" id="huntToZone1Btn" type="button">🗺️ К 4 зонам</button>
+          <button class="btn btn-gold btn-sm" id="huntToZone4Btn" type="button">📮 В Главу 4</button>
           <a class="btn btn-pine btn-sm" href="./photozone.html">📸 AR-фотозона</a>
         </div>
       </div>
       <div class="hunt-actions">
-        <button class="btn btn-ghost btn-sm" id="huntExitBtn" type="button">⬅️ В меню</button>
-        <button class="btn btn-gold btn-sm" id="huntGyroBtn" type="button">🧭 Включить гироскоп</button>
-        <button class="btn btn-primary btn-sm" id="huntToZonesBtn" type="button">🗺️ 4 зоны</button>
+        <button class="btn btn-ghost btn-sm" id="huntExitBtn" type="button">⬅️ Меню</button>
+        <button class="btn btn-gold btn-sm" id="huntModeToggleBtn" type="button">📖 По сюжету</button>
+        <button class="btn btn-ghost btn-sm" id="huntGyroBtn" type="button">🧭 Гироскоп</button>
+        <button class="btn btn-primary btn-sm" id="huntToZonesBtn" type="button">📖 К главам</button>
       </div>
     </div>
   </section>
+
+  <!-- Interactive Catch Challenge Modal -->
+  <div id="catchModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="badge" id="catchBadge">🌸 Испытание подснежника</div>
+      <h2 id="catchTitle">Протрите иней</h2>
+      <p id="catchDesc" style="font-size:14px; margin-bottom:6px;"></p>
+      <canvas id="catchCanvas" class="challenge-canvas" width="360" height="260"></canvas>
+      <div class="meter"><div class="meter-fill" id="catchFill"></div></div>
+      <button class="btn btn-ghost btn-sm" id="catchCancelBtn" type="button">Отложить</button>
+    </div>
+  </div>
 
   <script src="./app.js"></script>
 </body>

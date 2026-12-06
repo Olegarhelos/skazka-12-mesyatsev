@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Оживающие картинки · Сказка 12 месяцев · 2027</title>
+  <script src="https://aframe.io/releases/1.6.0/aframe.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mind-ar@1.2.5/dist/mindar-image-aframe.prod.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      background: #060f1f;
+      color: #fff;
+    }
+    .hud-top {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 999;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .hud-top a, .hud-pill {
+      pointer-events: auto;
+      background: rgba(6, 15, 31, 0.84);
+      border: 1px solid rgba(255, 209, 102, 0.48);
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      backdrop-filter: blur(8px);
+    }
+    .hud-pill {
+      color: #ffd166;
+      text-align: right;
+      max-width: 65%;
+    }
+    .hud-bottom {
+      position: fixed;
+      left: 12px;
+      right: 12px;
+      bottom: 14px;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      align-items: center;
+      pointer-events: none;
+    }
+    .found-card {
+      pointer-events: auto;
+      width: 100%;
+      max-width: 440px;
+      background: rgba(8, 18, 36, 0.90);
+      border: 1.5px solid #ffd166;
+      border-radius: 16px;
+      padding: 12px 14px;
+      text-align: center;
+      backdrop-filter: blur(10px);
+      display: none;
+    }
+    .found-card.visible { display: block; }
+    .found-title {
+      font-family: Georgia, serif;
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffd166;
+      margin-bottom: 4px;
+    }
+    .found-desc {
+      font-size: 13px;
+      color: #cfe0f5;
+      margin-bottom: 10px;
+    }
+    .found-btn {
+      display: inline-block;
+      background: linear-gradient(135deg, #ffe08a, #f2a649);
+      color: #1c1203;
+      font-weight: 800;
+      font-size: 14px;
+      padding: 10px 16px;
+      border-radius: 12px;
+      text-decoration: none;
+    }
+    .fallback-box {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      background: #071324;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+    }
+    .fallback-box.visible { display: flex; }
+  </style>
+</head>
+<body>
+  <div class="hud-top">
+    <a href="./index.html">⬅️ В сказку</a>
+    <div class="hud-pill" id="statusPill">Наведите камеру на любую из 4 картинок</div>
+  </div>
+
+  <div class="hud-bottom">
+    <div class="found-card" id="foundCard">
+      <div class="found-title" id="foundTitle">✨ Картинка ожила!</div>
+      <div class="found-desc" id="foundDesc"></div>
+      <a class="found-btn" id="foundLink" href="./index.html?zone=1">Открыть главу</a>
+    </div>
+  </div>
+
+  <div class="fallback-box" id="fallbackBox">
+    <h2 style="color:#ffd166; font-family:Georgia,serif;">Не удалось загрузить AR-движок</h2>
+    <p style="color:#bfd2e8; max-width:360px; line-height:1.5;">
+      Проверьте доступ к интернету или откройте встроенный режим охоты без внешних скриптов.
+    </p>
+    <a class="found-btn" href="./index.html?mode=hunt">🌸 Перейти в охоту за подснежниками</a>
+  </div>
+
+  <a-scene
+    id="arScene"
+    mindar-image="imageTargetSrc: ./targets/targets.mind; maxTrack: 1; uiLoading: yes; uiScanning: yes;"
+    color-space="sRGB"
+    renderer="colorManagement: true, physicallyCorrectLights: true"
+    vr-mode-ui="enabled: false"
+    device-orientation-permission-ui="enabled: false">
+
+    <a-assets>
+      <a-asset-item id="modelTree" src="./models/tree.glb"></a-asset-item>
+      <a-asset-item id="modelSnowdrops" src="./models/snowdrops.glb"></a-asset-item>
+      <a-asset-item id="modelCampfire" src="./models/campfire.glb"></a-asset-item>
+      <a-asset-item id="modelSheep" src="./models/sheep2027.glb"></a-asset-item>
+    </a-assets>
+
+    <a-light type="ambient" intensity="1.0" color="#ffffff"></a-light>
+    <a-light type="directional" position="1 2 2" intensity="1.2" color="#fff6e0"></a-light>
+
+    <a-camera position="0 0 0" look-controls="enabled: false"></a-camera>
+
+    <!-- Target 0: Часы 12 месяцев -> 3D Ёлка -->
+    <a-entity id="target0" mindar-image-target="targetIndex: 0">
+      <a-ring position="0 0 0.02" radius-inner="0.42" radius-outer="0.47" color="#ffd166"
+              animation="property: rotation; to: 0 0 360; loop: true; dur: 8000; easing: linear"></a-ring>
+      <a-gltf-model src="#modelTree" position="0 -0.35 0.08" scale="0.72 0.72 0.72" rotation="15 0 0"
+                    animation="property: rotation; to: 15 360 0; loop: true; dur: 9000; easing: linear"></a-gltf-model>
+    </a-entity>
+
+    <!-- Target 1: Зимний лес -> 3D Корзина подснежников -->
+    <a-entity id="target1" mindar-image-target="targetIndex: 1">
+      <a-ring position="0 0 0.02" radius-inner="0.42" radius-outer="0.47" color="#7ce0ff"
+              animation="property: scale; from: 0.95 0.95 0.95; to: 1.08 1.08 1.08; dir: alternate; loop: true; dur: 1400"></a-ring>
+      <a-gltf-model src="#modelSnowdrops" position="0 -0.25 0.12" scale="1.45 1.45 1.45" rotation="20 0 0"
+                    animation="property: rotation; to: 20 360 0; loop: true; dur: 10000; easing: linear"></a-gltf-model>
+    </a-entity>
+
+    <!-- Target 2: Костёр 12 месяцев -> 3D Костёр -->
+    <a-entity id="target2" mindar-image-target="targetIndex: 2">
+      <a-ring position="0 0 0.02" radius-inner="0.42" radius-outer="0.48" color="#ff8e3c"
+              animation="property: scale; from: 0.96 0.96 0.96; to: 1.10 1.10 1.10; dir: alternate; loop: true; dur: 900"></a-ring>
+      <a-gltf-model src="#modelCampfire" position="0 -0.22 0.10" scale="1.25 1.25 1.25" rotation="20 0 0"
+                    animation="property: rotation; to: 20 360 0; loop: true; dur: 9000; easing: linear"></a-gltf-model>
+    </a-entity>
+
+    <!-- Target 3: Овечка 2027 -> 3D Огненная Овечка 2027 -->
+    <a-entity id="target3" mindar-image-target="targetIndex: 3">
+      <a-ring position="0 0 0.02" radius-inner="0.42" radius-outer="0.48" color="#ffd166"
+              animation="property: rotation; to: 0 0 -360; loop: true; dur: 7000; easing: linear"></a-ring>
+      <a-gltf-model src="#modelSheep" position="0 -0.28 0.12" scale="1.45 1.45 1.45" rotation="12 0 0"
+                    animation__rot="property: rotation; to: 12 360 0; loop: true; dur: 8000; easing: linear"
+                    animation__bob="property: position; from: 0 -0.30 0.12; to: 0 -0.20 0.12; dir: alternate; loop: true; dur: 1100; easing: easeInOutQuad"></a-gltf-model>
+    </a-entity>
+  </a-scene>
+
+  <script>
+    (function () {
+      const META = [
+        { title: "🕰️ Часы 12 месяцев ожили!", desc: "Перед вами волшебная новогодняя ёлка Января.", link: "./index.html?zone=1", btn: "🕰️ Открыть Главу 1" },
+        { title: "🌸 Зимний лес расцвёл!", desc: "Под снегом выросли живые подснежники Февраля.", link: "./index.html?zone=2", btn: "🌲 Открыть Главу 2" },
+        { title: "🔥 Костёр 12 месяцев горит!", desc: "Все двенадцать братьев-месяцев греются у пламени.", link: "./index.html?zone=3", btn: "🔥 Открыть Главу 3" },
+        { title: "🐑 Символ 2027 года!", desc: "Красная Огненная Овечка спешит с предсказаниями.", link: "./index.html?zone=4", btn: "📮 Открыть Главу 4" },
+      ];
+
+      const statusPill = document.getElementById("statusPill");
+      const foundCard = document.getElementById("foundCard");
+      const foundTitle = document.getElementById("foundTitle");
+      const foundDesc = document.getElementById("foundDesc");
+      const foundLink = document.getElementById("foundLink");
+      const fallbackBox = document.getElementById("fallbackBox");
+
+      if (typeof AFRAME === "undefined") {
+        fallbackBox.classList.add("visible");
+        return;
+      }
+
+      function playMagicTone() {
+        try {
+          const Ctx = window.AudioContext || window.webkitAudioContext;
+          if (!Ctx) return;
+          const ctx = new Ctx();
+          const now = ctx.currentTime;
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = "triangle";
+            o.frequency.setValueAtTime(f, now + i * 0.07);
+            g.gain.setValueAtTime(0.001, now + i * 0.07);
+            g.gain.exponentialRampToValueAtTime(0.12, now + i * 0.07 + 0.02);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.25);
+            o.connect(g);
+            g.connect(ctx.destination);
+            o.start(now + i * 0.07);
+            o.stop(now + i * 0.07 + 0.26);
+          });
+        } catch {}
+      }
+
+      META.forEach((info, idx) => {
+        const el = document.getElementById(`target${idx}`);
+        if (!el) return;
+        el.addEventListener("targetFound", () => {
+          statusPill.textContent = info.title;
+          foundTitle.textContent = info.title;
+          foundDesc.textContent = info.desc;
+          foundLink.href = info.link;
+          foundLink.textContent = info.btn;
+          foundCard.classList.add("visible");
+          playMagicTone();
+        });
+        el.addEventListener("targetLost", () => {
+          statusPill.textContent = "Наведите камеру на любую из 4 картинок";
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
