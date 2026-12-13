@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071b32">
+<title>Тропа чудес · Квест для гостей</title>
+<style>/*STYLE*/</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+ <symbol id="qr" viewBox="0 0 24 24"><path d="M2 8V3h5m10 0h5v5M2 16v5h5m10 0h5v-5M6 7h4v4H6zM14 7h4v4h-4zM6 14h4v3H6zM14 14v3h1m3-3v1m0 2v1"/></symbol>
+ <symbol id="star" viewBox="0 0 32 32"><path d="M16 1 20.3 10.8 31 12 23 19.4 25.2 30 16 24.5 6.8 30 9 19.4 1 12 11.7 10.8Z"/></symbol>
+</svg>
+<main id="trail">
+ <div id="back"><canvas id="woods"></canvas><video id="feed" autoplay muted playsinline hidden></video>
+ <div id="gl"></div><img id="lite" alt="" hidden><canvas id="spark"></canvas></div>
+ <header><div class="brand"><small>12 МЕСЯЦЕВ</small><strong>Тропа чудес</strong></div>
+ <button id="see" hidden><svg><use href="#qr"/></svg><span>В классе</span></button>
+ <button id="help" aria-label="Как играть">?</button></header>
+ <ol id="steps" aria-label="Маршрут"></ol>
+ <div id="view"><div id="aim" hidden></div><div id="toast" role="status" hidden></div></div>
+ <section id="control">
+ <div class="eyebrow"><span id="where"></span><span id="score"><svg><use href="#star"/></svg><span></span></span></div>
+ <div aria-live="polite"><h1 id="title"></h1><div id="hint"></div></div>
+ <button id="act"><svg id="codeicon"><use href="#qr"/></svg><span></span></button>
+ <button id="manual" hidden>Ввести 4 цифры с листа</button>
+ </section>
+</main>
+<div id="modal" hidden><article role="dialog" aria-modal="true" aria-labelledby="title2">
+<button id="close" aria-label="Закрыть">×</button>
+<h2 id="title2"></h2><div id="copy"></div><button id="ok">Понятно</button>
+</article></div>
+<noscript>Откройте квест в браузере с включённым JavaScript.</noscript>
+<script src="/*GAME*/"></script>
+</body></html>

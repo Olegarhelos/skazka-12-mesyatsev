@@ -10,4 +10,5 @@ _archive/v1/*.html -text -diff linguist-generated
 trail/Classroom.html -diff linguist-generated
 trail/posters.html -diff linguist-generated
 trail/quest.js -diff linguist-generated
+trail/go.js -diff linguist-generated
 trail/tracker.js -diff linguist-vendored

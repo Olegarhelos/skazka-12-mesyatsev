@@ -3,11 +3,13 @@
   "version": "1.0.0",
   "private": true,
   "scripts": {
-    "build": "node src/assemble.cjs",
+    "build": "node src/assemble.cjs && node src/guests.cjs",
+    "guests": "node src/guests.cjs",
     "models": "node src/miniatures.mjs"
   },
   "dependencies": {
-    "three": "0.150.1"
+    "three": "0.150.1",
+    "jsqr": "1.4.0"
   },
   "devDependencies": {
     "esbuild": "0.25.12"

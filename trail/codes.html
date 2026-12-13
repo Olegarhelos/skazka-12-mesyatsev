@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Четыре QR-кода · Тропа чудес</title>
+<style>
+*{box-sizing:border-box}body{min-height:100vh;margin:0;text-align:center;background:radial-gradient(at center top,#144662,#061b2e 78%);color:#fff7e4;font:16px/1.4 system-ui,Arial,sans-serif}
+main{width:min(95%,850px);margin:auto;padding:22px 0}
+header,nav,footer{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center}
+header{justify-content:space-between;padding:0 8px 18px;border-bottom:1px solid #aeeaff40}
+header span{text-align:left;font:26px Georgia,serif}header small{display:block;color:#ffdb91;font:700 10px system-ui;letter-spacing:.18em;margin-bottom:3px}
+a{color:#aae8ed;text-underline-offset:3px}button,header a{border:1px solid #aeeaff50;font:600 14px system-ui;border-radius:30px;min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 17px;color:inherit;background:#082336;cursor:pointer;text-decoration:none}header a{background:#ffdb91;color:#04182d}
+nav{margin:18px 0 22px}nav button[aria-pressed="true"]{background:#bdf1e4;color:#0b2844}
+h1{margin:7px 0 8px;font:normal clamp(26px,4vw,36px) Georgia,serif}p{margin:5px 0 12px;font-size:15px;color:#d3e6f0}
+.tag{font-weight:700;font-size:11px;letter-spacing:.15em;color:#8befe1;text-transform:uppercase}
+canvas{display:block;border-radius:19px;width:min(86vw,46vh,450px);margin:16px auto;image-rendering:pixelated;cursor:zoom-in}
+#key{font-size:18px;letter-spacing:.2em;color:#ffdd97}footer{margin-top:18px;font-size:14px;gap:22px}
+.big header,.big nav,.big p,.big footer,.big h1,.big .tag{display:none}
+.big main{width:100%;padding:0;display:grid;place-items:center;min-height:100vh}.big canvas{margin:0;width:min(97vw,97vh);cursor:zoom-out}
+@media(max-width:510px){nav{display:grid;grid-template-columns:1fr 1fr}nav button,header a{padding:0 9px;font-size:13px}header span{font-size:22px}header{justify-content:center;gap:17px}}
+@media(max-height:690px){main{padding:9px 0}header{padding-bottom:8px}nav{margin:9px 0;gap:5px}nav button{min-height:36px}h1{font-size:21px;margin:4px 0}p{font-size:13px;margin:5px 0}canvas{margin:7px auto;width:min(82vw,41vh,350px)}}
+</style>
+<main>
+<header><span><small>12 МЕСЯЦЕВ</small>Тропа чудес</span><a href="./guest-QR.pdf">4 листа A4 · PDF ↓</a></header>
+<nav aria-label="Точки маршрута"></nav>
+<div class="tag" id="label"></div><h1></h1><p id="task"></p>
+<canvas aria-label="QR-код выбранной точки" title="Нажмите для увеличения"></canvas>
+<p>Код для ручного ввода &nbsp;<b id="key"></b></p>
+<p>Сканируйте по порядку. Нажмите на QR, чтобы увеличить его.</p>
+<footer><a id="open">Открыть это задание</a><a href="../qr-print.html">Все режимы сказки</a></footer>
+</main>
+<script src="../qr.js"></script>
+<script>
+const stops=[{"key":"3716","place":"Вход и ТВ","label":"Вход","where":"на стене между телевизором и дверью","id":0,"name":"Ёлка Января","task":"Коснитесь звезды на верхушке ёлки, чтобы зажечь огни.","action":"Зажечь огни","result":"Огни зажглись!","symbol":"fir"},{"key":"5824","place":"Классный уголок","label":"Уголок","where":"на тумбе под силуэтами зверей","id":3,"name":"Огненная Овечка","task":"Погладьте Овечку пальцем, и она подарит вам звезду.","action":"Погладить Овечку","result":"Овечка подарила звезду!","symbol":"sheep"},{"key":"9361","place":"Классная доска","label":"Доска","where":"в центре доски под гирляндой","id":2,"name":"Костёр братьев","task":"Трижды коснитесь пламени, чтобы согреть братьев.","action":"Раздуть огонь","result":"Костёр разгорелся!","symbol":"fire"},{"key":"2648","place":"Окна","label":"Окна","where":"у корзинок на подоконнике","id":1,"name":"Первые подснежники","task":"Подержите палец на корзинке, чтобы согреть подснежники.","action":"Согреть цветы","result":"Подснежники расцвели!","symbol":"bloom"}],base="https://olegarhelos.github.io/skazka-12-mesyatsev/trail/go.html";
+const $=s=>document.querySelector(s),qr=$('canvas');
+let k=0;
+function select(i){
+ k=(i+4)%4;const z=stops[k],url=base+'?q='+z.key;
+ Array.from($('nav').children).forEach((btn,j)=>btn.setAttribute('aria-pressed',String(k===j)));
+ $('#label').textContent='Точка 0'+(k+1)+' / 04 · '+z.place;
+ $('h1').textContent=z.name;$('#task').textContent=z.task;$('#key').textContent=z.key;
+ $('#open').href=url;
+ window.QRCodeGen.renderToCanvas(qr,url,{size:1100,quiet:5})
+}
+stops.forEach((z,i)=>{const b=document.createElement('button');b.textContent=(i+1)+' · '+z.label;b.onclick=()=>select(i);$('nav').append(b)});
+qr.onclick=()=>document.body.classList.toggle('big');
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')select(k-1);if(e.key==='ArrowRight')select(k+1);if(e.key==='Escape')document.body.classList.remove('big')});
+select(0)
+</script>
+</html>
