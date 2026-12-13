@@ -1,14 +1,11 @@
-*.glb binary
-*.mind binary
+* text=auto
 *.png binary
+*.glb binary
 *.pdf binary
-*.zip binary
-trail/*.js text eol=lf
-trail/*.html text eol=lf
-_trail/src/* text eol=lf
-_archive/v1/*.html -text -diff linguist-generated
-trail/Classroom.html -diff linguist-generated
-trail/posters.html -diff linguist-generated
-trail/quest.js -diff linguist-generated
-trail/go.js -diff linguist-generated
-trail/tracker.js -diff linguist-vendored
+*.js text eol=lf
+*.html text eol=lf
+*.css text eol=lf
+*.txt text eol=lf
+winter/hunt.js -diff linguist-generated
+_src/templates.json -diff linguist-generated
+_src/qr.js -diff linguist-vendored

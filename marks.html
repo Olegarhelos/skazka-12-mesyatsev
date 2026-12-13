@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Рисунки для поиска · По следам Овечки</title>
+<style>
+ *{box-sizing:border-box}body{margin:0;background:radial-gradient(at 65% 10%,#143c49,transparent 60%),#071e30;color:#fff6de;font:16px/1.45 system-ui,sans-serif;min-height:100vh}
+ main{width:min(1100px,94%);margin:auto;padding:26px 0}header,nav,footer{display:flex;align-items:center;justify-content:space-between;gap:12px}
+ header{padding-bottom:20px;border-bottom:1px solid #95c9c933}
+ h1,h2{font:normal 34px/1.12 Georgia,serif;margin:4px 0 0}small{font-size:11px;letter-spacing:.16em;color:#ffdc88;font-weight:720}p{color:#d2e7eb;margin:12px 0}
+ a,button{font:600 15px system-ui;border:0;color:inherit;text-decoration:none;cursor:pointer;background:#13384b;padding:12px 19px;min-height:46px;border-radius:26px}
+ a{display:inline-flex;justify-content:center;align-items:center}a.pdf{background:#ffdb8e;color:#0b2434}
+ nav{margin:20px auto}nav button{flex:1;border-radius:13px}nav button[aria-pressed=true]{background:#b2ecdd;color:#082433}button:hover{outline:1px solid #ffdc88}
+ section{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(22px,4vw,65px);align-items:center}
+ #pic{padding:0;display:block;background:white;border-radius:20px;cursor:zoom-in;width:100%;max-width:min(55vh,540px);justify-self:center;aspect-ratio:1}
+ #pic img{display:block;width:84%;margin:auto}
+ .room{position:relative;border-radius:14px;aspect-ratio:682/330;overflow:hidden;margin:20px auto 13px;outline:1px solid #b5d5e95c}
+ .room img{width:201.76%;height:232.73%;position:absolute;top:-15.15%;left:-101.46%}
+ #pin{position:absolute;width:clamp(27px,3vw,36px);aspect-ratio:1;display:grid;place-items:center;border-radius:50%;font-weight:bold;font-size:17px;color:#102f38;background:#ffcb62;transform:translate(-50%,-50%);border:2px solid #fff7dc;box-shadow:0 0 0 5px #143b4e76,0 2px 12px #0b213a}
+ .note{color:#b8d2d7;font-size:14px;margin-bottom:0}
+ footer{padding-top:15px;margin-top:20px;border-top:1px solid #9ce6d433;font-size:14px;color:#c6dce5}footer a{color:#a6eddc;background:none;padding:0;white-space:nowrap}
+ .big main{padding:0;display:grid;place-items:center;min-height:100vh;width:100%}.big header,.big footer,.big article,.big nav{display:none}
+ .big section{display:block}.big #pic{cursor:zoom-out;width:min(98vw,98vh);max-width:none;border-radius:0}
+ @media(max-width:750px){main{max-width:510px;padding:14px 0}section{grid-template-columns:1fr;gap:18px}header{padding-bottom:12px}header a{font-size:13px;min-height:40px;padding:0 10px}h1,h2{font-size:24px}nav{gap:5px;display:grid;grid-template-columns:1fr 1fr;margin:12px auto}nav button{font-size:14px;min-height:40px;padding:4px}footer{flex-wrap:wrap}#pic{width:min(96%,46vh)}}
+</style></head><body><main>
+<header><div><small>12 МЕСЯЦЕВ</small><h1>По следам Овечки</h1></div><a class="pdf" href="sheep.pdf">4 листа A4 · PDF ↓</a></header>
+<nav aria-label="Листы для печати"><button>Старт · QR</button><button>1 · Следы</button><button>2 · Колокольчик</button><button>3 · Ёлка</button></nav>
+<section>
+<button id="pic" title="Развернуть или свернуть рисунок"><img src="winter/art/start.png" alt="Стартовый QR"></button>
+<article><small id="label"></small><h2></h2><p id="desc"></p>
+<div class="room"><img src="winter/art/room.png" alt="Расположение метки на эскизе класса"><span id="pin"></span></div>
+<p id="note" class="note"></p>
+</article></section>
+<footer><span>Нажмите на рисунок, чтобы увеличить его. Стрелки ← → переключают листы.</span><a href="./">Открыть игру ↗</a></footer>
+</main>
+<script>
+const places=[
+ ['start','У входа','Повесьте первый лист между телевизором и дверью. Для проверки без печати откройте эту страницу на компьютере и отсканируйте QR камерой телефона.',39,49],
+ ['1','Под лесными зверями','Слева от тумбы на свободной стене под силуэтами животных. Направьте камеру игры на весь рисунок и дождитесь золотых следов.',41,81],
+ ['2','На тумбе','На передней стенке тумбы с корзинкой, рядом со стеллажом. Поверните лист лицом к классу. В игре зазвенит колокольчик.',58,91],
+ ['3','На книжной полке','На средней полке стеллажа поставьте лист вертикально перед книгами. Оставьте рамку открытой. Приблизьтесь и проведите пальцем по Овечке.',77,57]
+];
+const $=s=>document.querySelector(s),buttons=[...document.querySelectorAll('nav button')];let i=0;
+function select(n){
+ i=(n+4)%4;const [file,title,desc,x,y]=places[i];
+ buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)));
+ $('#label').textContent='ЛИСТ '+(i+1)+' ИЗ 4';$('h2').textContent=title;$('#desc').textContent=desc;
+ $('#pic img').src='winter/art/'+file+'.png';$('#pic img').alt=buttons[i].textContent;
+ $('.room img').style.left=i?'-101.46%':'-.29%';
+ $('#pin').textContent=i||'QR';$('#pin').style.left=x+'%';$('#pin').style.top=y+'%';
+ $('#note').textContent=i?'Распечатайте на матовой бумаге без обрезки. Если другие метки попадают в кадр, направьте телефон ближе к нужной.':'Нажмите «Начать поиск» на телефоне. На компьютере переключайте рисунки по очереди, оставляя игру открытой на телефоне.';
+}
+buttons.forEach((b,k)=>b.onclick=()=>select(k));$('#pic').onclick=()=>document.body.classList.toggle('big');
+onkeydown=e=>{if(e.key==='ArrowRight')select(i+1);if(e.key==='ArrowLeft')select(i-1);if(e.key==='Escape')document.body.classList.remove('big')};select(0)
+</script></body></html>

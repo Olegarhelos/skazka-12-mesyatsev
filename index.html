@@ -1,134 +1,47 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Сказка 12 месяцев · 2027</title>
-  <link rel="stylesheet" href="./styles.css" />
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>По следам Овечки · 12 месяцев</title>
+<meta name="theme-color" content="#082332"><link rel="stylesheet" href="winter/style.css">
 </head>
 <body>
-  <canvas id="bgSnow" class="bg-snow"></canvas>
-
-  <header class="topbar">
-    <div class="brand">
-      <div class="brand-title">Сказка 12 месяцев · 2027</div>
-      <div class="brand-sub" id="subHeader">Живая книга чудес</div>
-    </div>
-    <div class="topbar-right">
-      <div class="pill" id="hudSnowdrops" title="Найденные подснежники">🌸 0/5</div>
-      <div class="pill" id="hudZones" title="Ожившие главы">✨ 0/4</div>
-      <button class="icon-btn" id="musicToggle" type="button" title="Музыкальная шкатулка" aria-label="Музыка">🎵</button>
-      <button class="icon-btn" id="soundToggle" type="button" title="Озвучка и эффекты" aria-label="Звук">🔊</button>
-    </div>
-  </header>
-
-  <!-- HOME / QUEST VIEW -->
-  <main class="page-wrap" id="mainView">
-    <!-- Home View -->
-    <section id="viewHome" class="hidden">
-      <div class="card hero-card">
-        <div class="badge">✨ Версия 2.0 · Живая сказочная книга</div>
-        <h1>Сказка «12 месяцев» оживает у вас в руках</h1>
-        <p class="lead">
-          Проходите 4 живые интерактивные главы по зонам класса, открывайте и ловите в камере редкие подснежники с мини-испытаниями, оживляйте постеры на стенах и делайте фото с 3D-героями!
-        </p>
-
-        <div class="petals-row" id="homePetals"></div>
-
-        <div class="btn-stack">
-          <a class="btn btn-gold" href="./trail/go.html">⭐ Квест для гостей · 4 QR-кода</a>
-          <a class="btn btn-ghost btn-sm" href="./trail/">Тропа чудес · свободная игра с картинками</a>
-          <button class="btn btn-gold" id="goZonesBtn" type="button">
-            📖 Открыть Живую книгу
-          </button>
-          <button class="btn btn-primary" id="goHuntBtn" type="button">
-            🌸 Охота за подснежниками (камера AR)
-          </button>
-          <a class="btn btn-magic" href="./ar-wall.html">
-            🪄 Оживающие картинки на стене
-          </a>
-          <a class="btn btn-pine" href="./photozone.html">
-            📸 AR-фотозона 2027 (фильтры + 3D в комнате)
-          </a>
-          <a class="btn btn-ghost btn-sm" href="./qr-print.html">
-            🖨️ Лист QR-кодов и 4 картинки для стен
-          </a>
-          <button class="btn btn-ghost btn-sm" id="resetBtn" type="button">
-            🔄 Начать сказку заново
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- 4-Zone Interactive Chapters View -->
-    <section id="viewZone" class="hidden">
-      <div class="zone-tabs" id="zoneTabs">
-        <button class="zone-tab" data-zone="1" type="button">🕰️<span>Глава 1</span></button>
-        <button class="zone-tab" data-zone="2" type="button">🌲<span>Глава 2</span></button>
-        <button class="zone-tab" data-zone="3" type="button">🔥<span>Глава 3</span></button>
-        <button class="zone-tab" data-zone="4" type="button">📮<span>Глава 4</span></button>
-      </div>
-
-      <div class="card" id="zoneCard"></div>
-
-      <div class="card" style="padding: 12px 14px;">
-        <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:space-between; align-items:center;">
-          <button class="btn btn-ghost btn-sm" id="backHomeBtn" type="button">🏠 В меню</button>
-          <button class="btn btn-primary btn-sm" id="openHuntFromZoneBtn" type="button">🌸 В охоту AR</button>
-          <a class="btn btn-magic btn-sm" href="./ar-wall.html">🪄 Оживить постеры</a>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- POKEMON GO STYLE CAMERA HUNT VIEW -->
-  <section id="viewHunt" class="hunt-stage hidden">
-    <video id="huntVideo" class="hunt-video" autoplay playsinline muted></video>
-    <canvas id="huntCanvas" class="hunt-canvas"></canvas>
-
-    <div class="hunt-hud-top">
-      <div class="hunt-hint-pill" id="huntHint">
-        Поворачивайтесь по комнате и ищите светящийся подснежник!
-      </div>
-      <canvas id="radarCanvas" class="radar-box" width="86" height="86"></canvas>
-    </div>
-
-    <div class="hunt-hud-bottom">
-      <div id="huntToast" class="hunt-toast hidden"></div>
-      <div id="huntCompleteBanner" class="hunt-toast hidden" style="border-color: #3dd68c;">
-        <div style="font-weight:800; color:#ffd166; margin-bottom:6px;">
-          🎉 Все 5 сказочных находок собраны!
-        </div>
-        <div style="font-size:13px; margin-bottom:10px;">
-          Откройте финал сказки в Главе 4 или сфотографируйтесь в AR-фотозоне!
-        </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button class="btn btn-gold btn-sm" id="huntToZone4Btn" type="button">📮 В Главу 4</button>
-          <a class="btn btn-pine btn-sm" href="./photozone.html">📸 AR-фотозона</a>
-        </div>
-      </div>
-      <div class="hunt-actions">
-        <button class="btn btn-ghost btn-sm" id="huntExitBtn" type="button">⬅️ Меню</button>
-        <button class="btn btn-gold btn-sm hidden" id="huntCamRetryBtn" type="button">📷 Вкл. камеру</button>
-        <button class="btn btn-gold btn-sm" id="huntModeToggleBtn" type="button">📖 По сюжету</button>
-        <button class="btn btn-ghost btn-sm" id="huntGyroBtn" type="button">🧭 Гироскоп</button>
-        <button class="btn btn-primary btn-sm" id="huntToZonesBtn" type="button">📖 К главам</button>
-      </div>
-    </div>
-  </section>
-
-  <!-- Interactive Catch Challenge Modal -->
-  <div id="catchModal" class="modal-backdrop hidden">
-    <div class="modal-card">
-      <div class="badge" id="catchBadge">🌸 Испытание подснежника</div>
-      <h2 id="catchTitle">Протрите иней</h2>
-      <p id="catchDesc" style="font-size:14px; margin-bottom:6px;"></p>
-      <canvas id="catchCanvas" class="challenge-canvas" width="360" height="260"></canvas>
-      <div class="meter"><div class="meter-fill" id="catchFill"></div></div>
-      <button class="btn btn-ghost btn-sm" id="catchCancelBtn" type="button">Отложить</button>
-    </div>
-  </div>
-
-  <script src="./app.js"></script>
-</body>
-</html>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><defs>
+<symbol id="scan" viewBox="0 0 24 24"><path d="M3 8V5q0-2 2-2h3m8 0h3q2 0 2 2v3m0 8v3q0 2-2 2h-3m-8 0H5q-2 0-2-2v-3"/><circle cx="12" cy="12" r="5"/></symbol>
+<symbol id="loud" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3ZM16 8q4 4 0 8m3-11q7 7 0 14"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3ZM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="sparkle" viewBox="0 0 40 40"><path d="M20 0Q21 18 37 20 22 21 20 40 18 22 3 20 18 18 20 0" fill="currentColor" stroke="none"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></symbol>
+</defs></svg>
+<main id="app">
+<div id="stage"><canvas id="wood"></canvas><video id="cam" autoplay muted playsinline hidden></video>
+<canvas id="paper" hidden></canvas><canvas id="magic"></canvas><div id="scene"></div>
+<img id="flat" src="winter/art/sheep.svg" alt="" hidden><canvas id="dust"></canvas></div>
+<div id="bar"><button id="back" aria-label="Вернуться к началу" hidden><svg><use href="#home"/></svg></button>
+<div id="brand"><svg><use href="#sparkle"/></svg>12 МЕСЯЦЕВ<svg><use href="#sparkle"/></svg></div>
+<button id="sound" aria-label="Выключить звук"><svg><use href="#loud"/></svg></button></div>
+<div id="landing"><h1>По следам<br><em>Овечки</em></h1></div>
+<div id="route" aria-label="Три рисунка для поиска" hidden>
+<i><img src="winter/art/1.png" alt="Следы"></i><b></b><i><img src="winter/art/2.png" alt="Колокольчик"></i><b></b><i><img src="winter/art/3.png" alt="Ёлка"></i></div>
+<div id="field"><div id="aim" hidden><i></i><i></i><i></i><i></i></div><div id="tag" role="status" hidden></div></div>
+<div id="bottom">
+<section id="intro"><p>Овечка спряталась в классе. Найдите три рисунка с помощью камеры и верните её на поляну.</p>
+<button class="gold" id="play"><svg><use href="#scan"/></svg> <span>Начать поиск</span></button>
+<div class="links"><button id="how">Как играть</button><a href="marks.html">Метки для печати ↗</a></div>
+</section>
+<section id="clue" hidden><div id="meter"></div>
+<div class="line"><img id="sample" alt=""><div id="hint" aria-live="polite"><small id="step"></small><h2 id="title"></h2><p id="text"></p></div></div>
+<div id="foot"><button id="help">Подсказка</button><button id="pause">Пауза</button></div>
+</section>
+<section id="prize" hidden><small>НАЙДЕНЫ ВСЕ ТРИ СЛЕДА</small><h2>Овечка дома!</h2><p>Она принесла вам три подснежника. Пусть этой зимой сбудется ваше доброе желание.</p>
+<button class="gold" id="again">Искать снова</button><button class="soft" id="finish">На поляну</button></section>
+</div>
+</main>
+<div id="veil" hidden><article role="dialog" aria-modal="true" aria-labelledby="mtitle">
+<small>ПО СЛЕДАМ ОВЕЧКИ</small><h2 id="mtitle"></h2><div id="info"></div>
+<button class="gold" id="yes">Понятно</button><button id="no" class="soft" hidden></button>
+</article></div>
+<input type="file" accept="image/*" capture="environment" hidden id="capture">
+<noscript>Включите JavaScript, чтобы начать поиск.</noscript>
+<script src="winter/hunt.js"></script>
+</body></html>
