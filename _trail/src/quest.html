@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#071b32"><title>Тропа чудес · 12 месяцев</title>
+<style>/*CSS*/</style>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<symbol id="star" viewBox="0 0 32 32"><path d="M16 1 20.3 10.8 31 12 23 19.4 25.2 30 16 24.5 6.8 30 9 19.4 1 12 11.7 10.8Z"/></symbol>
+<symbol id="camera" viewBox="0 0 24 24"><path d="M9 4h6l2 3h3a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3Z"/><circle cx="12" cy="13" r="4"/></symbol>
+<symbol id="clock" viewBox="0 0 32 32"><circle cx="16" cy="17" r="12"/><path d="M16 9v8l-5 3M5 6l4-3M23 3l4 3"/></symbol>
+<symbol id="pine" viewBox="0 0 32 32"><path d="M16 2 7 14h4l-6 7h5l-7 7h26l-7-7h5l-6-7h4ZM16 28v3"/></symbol>
+<symbol id="flame" viewBox="0 0 32 32"><path d="M15 2c0 10-11 10-10 19 1 12 21 12 22-1 0-6-2-8-5-11q1 4-2 6c1-5 0-9-5-13Z"/><path d="M16 30q-8-2 1-13 8 12-1 13"/></symbol>
+<symbol id="horn" viewBox="0 0 32 32"><path d="m10 9-4-5q-5 9 3 11m13-6 4-5q5 9-3 11M9 14c-1-9 15-9 14 0q10 0 4 6l-5-2-2 8q-4 6-8 0l-2-8-5 2q-6-6 4-6ZM12 16v1m8-1v1m-5 7h2"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></symbol>
+</defs></svg>
+<main id="game">
+<div id="world"><canvas id="woods"></canvas><video id="feed" playsinline autoplay muted hidden></video>
+<div id="gl"></div><div id="lite" class="cardimg" hidden><img alt=""><em></em></div><canvas id="spark"></canvas></div>
+<header><div class="brand"><span>12 МЕСЯЦЕВ</span><h1>Тропа чудес</h1></div>
+<button id="cameraBtn"><svg><use href="#camera"/></svg><span>Камера</span></button>
+<button id="help" aria-label="Как играть">?</button></header>
+<nav id="stops" aria-label="Четыре постера"></nav>
+<div id="view"><div id="aim" hidden></div><div id="loading">Открываем сказку…</div>
+<div id="fly" role="status" hidden></div></div>
+<section id="control">
+<div id="panel">
+<div class="eyebrow"><span id="where"></span><b id="score"><svg><use href="#star"/></svg><span>0 / 4</span></b></div>
+<h2 id="title"></h2>
+<div id="hint" aria-live="polite"></div>
+<label id="scale"><span>Дальше</span><input type="range" aria-label="Приблизить героя" min="0" max="100" value="46"><span>Ближе</span></label>
+<button id="act"></button>
+</div>
+</section>
+</main>
+<div id="shade" hidden><article role="dialog" aria-modal="true" aria-labelledby="dtitle">
+<button id="close" aria-label="Закрыть"><svg><use href="#cross"/></svg></button>
+<div id="content"></div><button id="ok">Понятно</button>
+</article></div>
+<noscript>Для игры включите JavaScript в браузере.</noscript>
+<script>/*FILES*/</script>
+<script>/*SCRIPT*/</script>
+</body></html>

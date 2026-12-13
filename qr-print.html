@@ -125,8 +125,14 @@
   <div class="controls">
     <h1>🖨️ QR-коды и Оживающие картинки «Сказка 12 месяцев · 2027»</h1>
     <p>
-      Наведите камеру Android на любой QR-код прямо с экрана ПК или распечатайте лист А4. Ниже также находятся <strong>4 оживающие картинки-постера</strong> — откройте QR «Оживающие картинки на стене» и наведите камеру на любой постер!
+      Чтобы начать квест, откройте на телефоне первый QR-код «Тропа чудес». Для четырёх точек в классе распечатайте метки из PDF.
     </p>
+    <div class="url-row">
+      <a class="btn-link btn-gold" href="./trail/Classroom-A4.pdf">4 метки для квеста · PDF</a>
+      <a class="btn-link btn-blue" href="./trail/posters.html">Показать метки на экране</a>
+      <a class="btn-link btn-ghost" href="./trail/Classroom.html">Примерка в классе · 3D</a>
+    </div>
+    <p>Картинки внизу страницы относятся к режиму «Оживающие картинки на стене». В нём свои номера точек.</p>
     <div class="url-row">
       <input id="baseUrlInput" type="text" placeholder="https://olegarhelos.github.io/skazka-12-mesyatsev/" />
       <button class="btn-blue" id="rebuildBtn" type="button">Обновить QR-коды</button>
@@ -164,6 +170,7 @@
   <script>
     (function () {
       const CARDS = [
+        { badge:"КВЕСТ ПО КЛАССУ",title:"Тропа чудес",desc:"Найди четыре плаката и собери звёзды. Играть можно и без камеры.",path:"trail/",file:"qr-trail.png" },
         {
           badge: "ЖИВЫЕ КАРТИНКИ · MINDAR",
           title: "🪄 Оживающие картинки на стене",

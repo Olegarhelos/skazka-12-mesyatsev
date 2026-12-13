@@ -1,0 +1,18 @@
+<!DOCTYPE html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Четыре плаката · Тропа чудес</title>
+<style>*{box-sizing:border-box}body{margin:0;text-align:center;color:#fef5e4;background:#071c32;font:16px system-ui}header{padding:14px 8px}button{border-radius:24px;background:#143452;color:white;border:1px solid #5a91a9;padding:10px 15px;font:inherit;cursor:pointer;margin:2px}button.active,button:hover{background:#ffdd8c;color:#172639}p{margin:6px auto 18px;max-width:620px;color:#c8e1ee;line-height:1.4}img{width:min(84vw,46vh);display:block;margin:auto;cursor:zoom-in}body.big header,body.big h2{display:none}body.big img{width:auto;height:auto;max-height:96vh;max-width:96vw;margin:2vh auto;cursor:zoom-out}h2{font:26px Georgia,serif;margin:12px auto;color:#ffdf98}footer{color:#adcacf;margin:18px}body.big footer{display:none}@page{size:A4 portrait;margin:10mm}@media print{header,footer,body.big footer{display:none}body{background:white}section{display:block!important;break-after:page;page-break-after:always}section:last-child{break-after:auto;page-break-after:auto}img,body.big img{width:183mm;height:244mm;max-height:none;max-width:none;margin:auto}h2,body.big h2{display:block;color:#0b2437;font-size:19pt;margin:0 auto 5mm}}</style>
+<style>
+.guidecard{position:relative;width:min(84vw,46vh);margin:auto;container-type:inline-size}
+.guidecard img,body.big .guidecard img{width:100%;margin:auto}
+body.big .guidecard{width:min(96vw,72vh);margin:2vh auto}
+.guidecard span{pointer-events:none;position:absolute;left:17%;right:17%;top:4.15%;height:6.95%;display:grid;place-items:center;background:#ffda82;border-radius:40px;color:#152b3a;letter-spacing:.055em;text-transform:uppercase;font:700 13px/1 Georgia,serif;font-size:4.4cqw;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+@media print{.guidecard,body.big .guidecard{width:180mm;height:240mm;margin:auto}.guidecard img,body.big .guidecard img{width:100%;height:auto}.guidecard span{font-size:20pt}section{break-inside:avoid}}
+</style>
+<header><h2>Тропа чудес</h2><p>Открой игру на телефоне и наведи камеру на плакат. Нажми на рисунок, чтобы увеличить его. Для класса распечатай все четыре листа.</p><nav></nav></header><main></main><footer>Клавиши ← и → переключают плакаты</footer>
+<script>
+const art=/*ART*/,order=[0,3,2,1],titles=['Часы','Овечка','Костёр','Зимний лес'],where=['Вход и ТВ','Классный уголок','Классная доска','Окна'];let idx=0;
+const nav=document.querySelector('nav'),main=document.querySelector('main');
+function select(n){idx=(n+4)%4;for(let i=0;i<4;i++){main.children[i].hidden=i!==idx;nav.children[i].className=idx===i?'active':''}}
+titles.forEach((t,i)=>{let b=document.createElement('button');b.textContent=t;b.onclick=()=>select(i);nav.append(b);let el=document.createElement('section');el.innerHTML='<h2>0'+(i+1)+' · '+where[i]+'</h2><div class="guidecard"><img alt="'+t+'" src="'+art[order[i]]+'"><span>'+where[i]+'</span></div>';el.querySelector('img').onclick=()=>document.body.classList.toggle('big');main.append(el)});
+let b=document.createElement('button');b.textContent='Печатать 4 листа';b.onclick=()=>window.print();nav.append(b);
+onkeydown=e=>{if(e.key==='ArrowLeft')select(idx-1);if(e.key==='ArrowRight')select(idx+1);if(e.key==='Escape')document.body.classList.remove('big')};select(0)
+</script></html>
