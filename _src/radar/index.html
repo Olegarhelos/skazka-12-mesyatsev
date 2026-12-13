@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Двенадцать месяцев · Охота за подснежниками</title>
+<meta name="theme-color" content="#071d32">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+:root{--cream:#fff4d6;--gold:#ffd786;--night:#071b2e;--mint:#93ecd1}
+body{background:var(--night);margin:0;color:var(--cream);font:17px/1.4 Georgia,'Times New Roman',serif;overflow:hidden;overscroll-behavior:none;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+#world{height:100vh;height:100dvh;position:relative;overflow:hidden;isolation:isolate}
+#wood,#cam,#fx,.shade{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#cam{object-fit:cover}
+.shade{background:linear-gradient(#04142999,transparent 35%,transparent 52%,#041a2cce 76%,#051725 98%),radial-gradient(ellipse at 50% 55%,transparent 25%,#06132566 94%)}
+#fx{z-index:2}
+main{margin:auto;position:relative;max-width:570px;height:100%;display:flex;flex-direction:column;align-items:center;padding:max(env(safe-area-inset-top),9px) 14px max(env(safe-area-inset-bottom),15px)}
+header{display:flex;align-items:center;justify-content:space-between;width:100%;gap:6px;z-index:3}
+.eyebrow,#speaker,#overline{text-transform:uppercase;font:600 11px/1.35 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;letter-spacing:2.3px;color:var(--gold);text-shadow:0 1px 6px #021224;text-align:center}
+#overline::before,#overline::after,#speaker::before,#speaker::after{content:"";display:inline-block;width:25px;height:1px;background:currentColor;opacity:.6;vertical-align:middle;margin:0 9px}
+button{appearance:none;border:0;font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;background:transparent;padding:0;transition:transform .15s}
+button:active{transform:scale(.96)}
+button:focus-visible,#stage:focus-visible{outline:2px solid #fff7bb;outline-offset:3px}
+.icon{display:grid;place-items:center;flex-shrink:0;width:43px;height:43px;color:var(--cream);border:1px solid #f6d89960;border-radius:50%;background:#0922399c;font-size:23px}
+svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
+h1,h2,p{margin:0;text-align:center;font-weight:normal;text-wrap:balance}
+h1{font-size:clamp(29px,min(8vw,4.7vh),45px);line-height:1.06;letter-spacing:-.02em;text-shadow:0 2px 12px #00162e;padding:8px 0 0;color:#ffedbf}
+.cover h1{font-size:clamp(39px,min(11.8vw,6.6vh),67px);line-height:.92;color:#fff0c6}
+.cover h1 span{display:block;color:#ffd589;font-style:italic}
+#slot{width:100%;min-height:0;flex:1;display:grid;place-items:center;position:relative}
+#stage{position:absolute;touch-action:none;cursor:grab;outline:none;background:transparent}
+#stage:active{cursor:grabbing}
+#story{width:100%;display:flex;align-items:center;flex-direction:column;z-index:3;text-shadow:0 2px 5px #031423}
+#speaker{margin-bottom:7px}
+#speech{font-size:clamp(17px,2.5vh,23px);max-width:23em;line-height:1.23;min-height:2.48em;display:grid;align-items:center}
+#action{font:500 15px/1.32 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;color:var(--mint);max-width:27em;margin-top:12px}
+#action:empty{display:none}
+#choices{display:grid;gap:6px;width:min(100%,355px)}
+#choices:not(:empty){margin-top:15px}
+.primary,.second,.link{min-height:46px;border-radius:30px;font:600 16px/1.15 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;letter-spacing:.1px;padding:9px 15px}
+.primary{background:linear-gradient(165deg,#fff0b6,#efb452);color:#382111;box-shadow:0 3px 20px #fbaf431f,inset 0 0 0 1px #ffedb3,inset 0 0 0 4px #e2a03f,inset 0 0 0 5px #ffdf87;text-shadow:none;min-height:53px}
+.primary::after{content:'✦';font-size:15px;margin-left:12px}
+.second{border:1px solid #ffdf9b78;background:#0d2a40b0;color:var(--cream)}
+.link{font-size:14px;min-height:40px;border:1px solid #98dddb50;background:#0620369c;color:#c6e9eb;justify-self:center;padding-inline:22px}
+.live .shade{background:linear-gradient(#031427d9,transparent 35%,transparent 54%,#071827ee 79%,#031121)}
+.live #slot{touch-action:none}
+#guide{position:absolute;z-index:5;inset:0;display:grid;place-items:center;background:#020b1bba;padding:15px}
+#guide article{display:grid;gap:15px;width:min(100%,392px);max-height:100%;overflow:auto;overscroll-behavior:contain;background:linear-gradient(150deg,#164050,#071c33 68%);padding:26px 23px;border:1px solid #ddba6a;border-radius:25px;box-shadow:inset 0 0 0 5px #06182d}
+#guide h2{color:var(--gold);font-size:28px}
+#guide p{font-size:18px;white-space:pre-line}
+@media(max-height:725px){
+main{padding-top:max(5px,env(safe-area-inset-top));padding-bottom:max(9px,env(safe-area-inset-bottom))}
+.icon{width:40px;height:40px}h1{padding-top:2px}#action{margin-top:6px;font-size:14px}#choices:not(:empty){margin-top:8px}
+#speaker{margin-bottom:4px}#speech{font-size:17px;line-height:1.15;min-height:2.3em}.primary{min-height:46px}
+}
+@media(max-width:360px){main{padding-inline:8px}#overline::before,#overline::after{width:12px;margin:0 6px}.eyebrow,#speaker,#overline{letter-spacing:1.6px;font-size:10px}}
+@media(orientation:landscape) and (max-height:650px){
+main{max-width:930px;display:grid;grid-template-columns:49% 49%;grid-template-rows:auto auto 1fr;gap:0 2%;padding:6px 12px}
+#slot{grid-row:1/4;height:100%}header,h1,#story{grid-column:2}h1,.cover h1{font-size:25px}.cover h1 span{display:inline}#story{max-height:100%;overflow:auto}#speech{font-size:16px}#action{font-size:13px}.primary,.second,.link{min-height:39px;font-size:14px}#overline::before,#overline::after{display:none}
+}
+.roam main{max-width:unset;pointer-events:none;justify-content:space-between}
+.roam header{pointer-events:auto}
+.roam #slot,.roam #title{display:none}
+.roam #story{pointer-events:none;max-width:470px;background:linear-gradient(135deg,#042135ed,#0a263aee);border:1px solid #f4db9c69;border-radius:22px;padding:11px 13px 10px}
+.roam #speaker{font-size:10px;margin-bottom:3px}
+.roam #speech{font:600 clamp(16px,2.3vh,20px)/1.14 -apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;min-height:0}
+.roam #action{margin-top:4px;font-size:14px}
+.roam #choices{pointer-events:auto;display:flex;justify-content:center;margin-top:7px}
+.roam #choices .link{font-size:13px;padding:7px 14px;min-height:36px}
+.roam #overline{border-radius:23px;border:1px solid #e5cc9059;background:#062239cc;padding:9px 14px;font-size:12px;letter-spacing:1.4px}
+.roam #overline::before,.roam #overline::after{display:none}
+.roam #fx{pointer-events:auto;touch-action:none;cursor:grab;z-index:0}
+.roam main{z-index:1}
+.roam .shade{background:linear-gradient(#02152a6b,transparent 30%,transparent 58%,#061c358a 98%)}
+.live:not(.roam) .shade{background:linear-gradient(#03142af0,#06152b88 38%,#0514277a 52%,#031529fa 76%)}
+.live:not(.roam) #wood{display:none}
+@media(orientation:landscape) and (max-height:650px){
+ .roam main{display:flex;gap:0}.roam #story{align-self:flex-end;max-width:42%;padding:7px}.roam #action{font-size:12px}.roam #choices .link{padding:5px 10px}
+}
+</style>
+</head>
+<body>
+<div id="world">
+<canvas id="wood"></canvas><video id="cam" playsinline autoplay muted hidden></video><div class="shade"></div><canvas id="fx"></canvas>
+<main>
+<header>
+<button id="help" class="icon" aria-label="Подсказка">?</button>
+<div id="overline">Живая сказка</div>
+<button id="sound" class="icon" aria-label="Выключить звук">
+<svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path id="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14"/></svg>
+</button>
+</header>
+<h1 id="title"></h1>
+<div id="slot"><canvas id="stage" tabindex="0" aria-label="Игровая поляна"></canvas></div>
+<div id="story" aria-live="polite"><div id="speaker"></div><p id="speech"></p><p id="action"></p><div id="choices"></div></div>
+</main>
+<div id="guide" role="dialog" aria-modal="true" aria-labelledby="htitle" hidden><article>
+<h2 id="htitle">Подсказка</h2>
+<p id="hint"></p>
+<button class="primary" id="back">Вернуться в сказку</button>
+<button class="second" id="read">Послушать ещё раз</button>
+<button class="link" id="reset">Начать сначала</button>
+</article></div>
+</div>
+<script>/*CODE*/</script>
+</body></html>
