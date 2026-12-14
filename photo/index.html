@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#06263a">
 <meta name="referrer" content="no-referrer">
 <title>Фотозона · Двенадцать месяцев</title>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
@@ -22,24 +22,31 @@
  <div id="space">
   <div id="card">
    <video id="video" autoplay playsinline muted hidden></video>
-   <canvas id="view" aria-label="Овечка и ёлка с подарками"></canvas>
-   <img id="result" alt="Ваш снимок с Овечкой и ёлкой" hidden>
+   <canvas id="view" aria-label="Овечка, ёлка, костёр и корзинка подснежников"></canvas>
+   <img id="result" alt="Готовый снимок из сказки" hidden>
    <div id="headline"><div>Фотозона</div><h1>В гостях<br><em>у сказки</em></h1></div>
    <output id="countdown" hidden></output>
   </div>
  </div>
  <section id="home">
-  <p id="welcome" aria-live="polite">Сфотографируйся с Овечкой и нарядной ёлкой</p>
+  <p id="welcome" aria-live="polite">Сфотографируйся с Овечкой у костра или собери свою сказочную сцену</p>
   <button id="start" class="primary" disabled><svg><use href="#camera"/></svg><span>Загружаем героев…</span></button>
   <button id="open" class="secondary" disabled><svg><use href="#image"/></svg>Выбрать фото</button>
   <input id="album" type="file" accept="image/*" hidden>
   <small>Снимки остаются на твоём устройстве</small>
  </section>
  <section id="editor" hidden>
-  <p id="info" role="status">Перетаскивай героев пальцем</p>
+  <p id="info" role="status">Перетаскивай предметы пальцем</p>
+  <div class="cast" role="group" aria-label="Предметы в кадре">
+   <button id="goat" aria-pressed="true">Овечка</button>
+   <button id="fir" aria-pressed="false">Ёлка</button>
+   <button id="fire" aria-pressed="false">Костёр</button>
+   <button id="flowers" aria-pressed="false">Подснежники</button>
+  </div>
   <div class="adjust">
-   <button id="goat" aria-pressed="true">Овечка</button><button id="fir" aria-pressed="false">Ёлка</button>
-   <span>−</span><input type="range" id="size" aria-label="Размер героя" min="16" max="92" value="41"><span>+</span>
+   <button id="toggle">Скрыть</button>
+   <span>−</span><input type="range" id="size" aria-label="Размер предмета" min="16" max="92" value="41"><span>+</span>
+   <button id="turn" hidden>Повернуть</button>
   </div>
   <div class="controls">
    <button id="timer" aria-pressed="false"><svg><use href="#watch"/></svg><span>Таймер</span></button>
@@ -55,5 +62,6 @@
  </section>
 </main>
 <img alt="" hidden id="tree" src="fir.png"><img alt="" hidden id="sheep" src="goat.png">
-<script src="booth.js"></script>
+<script src="models.js?v=4"></script>
+<script src="booth.js?v=4"></script>
 </body></html>

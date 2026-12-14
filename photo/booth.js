@@ -2,11 +2,16 @@
 (() => {
  const $=s=>document.getElementById(s), app=$('app'), video=$('video'), view=$('view');
  const show=(s,yes)=>$(s).hidden=!yes, clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
- const images={goat:$('sheep'),fir:$('tree')}, items={};
- const greeting=$('welcome').textContent, normal='Перетаскивай героев пальцем';
+ const images={goat:$('sheep'),fir:$('tree')}, items={},models={};
+ const names={goat:'Овечка',fir:'Ёлка',fire:'Костёр',flowers:'Подснежники'};
+ const initialOrder=['fir','goat','flowers','fire'];
+ const greeting=$('welcome').textContent, normal=$('info').textContent;
+ const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const backdrop=document.createElement('canvas');
+ let time=0,anim=0;
  let mode='home',input=null,active='goat',mirror=false,ready=false,session=0,ratio=.75;
  let stream=null,still=null,framed=true,facing='user',timed=false,job=0,working=false;
- let output=null,blobUrl=null,drag=null,order=['fir','goat'],ticket=0;
+ let output=null,blobUrl=null,drag=null,order=initialOrder.slice(),ticket=0;
  const nextPaint=()=>{cancelAnimationFrame(ticket);ticket=requestAnimationFrame(layout)};
  const pressed=(el,yes)=>$(el).setAttribute('aria-pressed',String(yes));
  function setMode(m){
@@ -15,7 +20,7 @@
   show('exit',m!=='home');show('trim',m==='edit');
   show('result',m==='preview');show('video',m==='edit'&&!!stream);
   for(const key of ['timer','shoot','flip'])show(key,input==='camera');
-  show('done',input==='album');show('countdown',false);nextPaint()
+  show('done',input==='album');show('countdown',false);nextPaint();schedule()
  }
  function stop(){
   session++;clearInterval(job);job=0;working=false;drag=null;
@@ -34,16 +39,30 @@
   $('start').querySelector('span').textContent=ready?'Включить камеру':'Загружаем героев…';
   setMode('home')
  }
- function select(name){
-  active=name;order=active==='goat'?['fir','goat']:['goat','fir'];
-  for(const key of order)pressed(key,key===active);
-  $('size').value=items[name].size;
-  $('size').setAttribute('aria-label',active==='goat'?'Размер Овечки':'Размер ёлки');
-  draw()
+ function select(name,raise=true){
+  active=name;
+  if(raise)order=order.filter(key=>key!==name).concat(name);
+  for(const key of order){
+   pressed(key,key===active);
+   $(key).classList.toggle('off',!items[key].visible);
+   $(key).disabled=!images[key]&&!models[key]
+  }
+  const item=items[name];
+  $('size').value=item.size;
+  $('size').setAttribute('aria-label','Размер · '+names[name]);
+  $('size').disabled=!item.visible;
+  $('toggle').textContent=item.visible?'Скрыть':'Показать';
+  show('turn',!!models[name]);
+  $('turn').disabled=!item.visible;
+  draw();schedule()
  }
  function reset(){
-  items.goat={x:.21,y:.76,size:42};items.fir={x:.81,y:.64,size:77};
-  select('goat')
+  order=initialOrder.slice();
+  items.goat={x:.178,y:null,floor:.907,size:33,visible:true};
+  items.fir={x:.78,y:null,floor:.862,size:65,visible:true};
+  items.fire={x:.455,y:null,floor:.924,size:39,visible:true,angle:.19};
+  items.flowers={x:.727,y:null,floor:.918,size:26,visible:true,angle:.23};
+  select(models.fire?'fire':'goat',false)
  }
  function frame(g,w,h,cover){
   const k=Math.min(w,h);
@@ -97,26 +116,49 @@
   g.fillStyle=snow;g.beginPath();g.moveTo(0,h*.76);g.quadraticCurveTo(w*.52,h*.83,w,h*.72);g.lineTo(w,h);g.lineTo(0,h);g.fill()
  }
  function bounds(name,w,h){
-  const item=items[name],im=images[name],r=im.naturalWidth/im.naturalHeight;
+  const item=items[name],im=images[name],r=im?im.naturalWidth/im.naturalHeight:1;
   const height=item.size/100*Math.min(w,h*.89),width=r*height;
-  const x=clamp(item.x*w,width/2,w-width/2),y=clamp(item.y*h,height/2,h-height/2);
+  const x=clamp(item.x*w,width/2,w-width/2),y=clamp(item.y===null?item.floor*h-height/2:item.y*h,height/2,h-height/2);
   return {x,y,width,height}
  }
- function renderHero(g,name,x,y,height,flip=false){
-  const im=images[name],width=height*im.naturalWidth/im.naturalHeight;
+ function renderHero(g,name,x,y,height,flip=false,capture=false){
+  const im=images[name]||models[name]?.render(time,items[name]?.angle||.19,capture);
+  if(!im)return;
+  const width=images[name]?height*im.naturalWidth/im.naturalHeight:height;
   g.save();g.translate(x,y);if(flip)g.scale(-1,1);
-  g.save();g.translate(0,height*.459);g.scale(1,.15);
+  if(name==='fire'){
+   const flicker=.91+.06*Math.sin(time*.013)+.03*Math.cos(time*.021);
+   g.save();g.translate(0,height*.05);g.scale(1,.91);
+   const r=height*.78*flicker,glow=g.createRadialGradient(0,0,0,0,0,r);
+   glow.addColorStop(0,'#ffdb78d1');glow.addColorStop(.4,'#ff8e264c');glow.addColorStop(1,'#ff710000');
+   g.fillStyle=glow;g.fillRect(-r,-r,2*r,2*r);g.restore()
+  }
+  g.save();g.translate(0,height*(name==='fire'?.401:.459));g.scale(1,.15);
   const shade=g.createRadialGradient(0,0,0,0,0,width*.55);
   shade.addColorStop(0,'#03152e9c');shade.addColorStop(1,'#02152a00');g.fillStyle=shade;
   g.fillRect(-width*.56,-width*.56,width*1.12,width*1.12);g.restore();
-  g.drawImage(im,-width/2,-height/2,width,height);g.restore()
+  g.drawImage(im,-width/2,-height/2,width,height);
+  if(name==='fire'){
+   for(let i=0;i<10;i++){
+    const u=(i*.618+time*(.00079+i%3*.000155))%1;
+    const px=height*(.14*Math.sin(i*4.8)+.095*u*Math.sin(4*u+i*3));
+    const py=height*(.088-u*(.53+.17*Math.cos(i)));
+    const s=height*(.008+i%3*.003)*Math.sin(Math.PI*u);
+    g.fillStyle='#ff903759';g.beginPath();g.arc(px,py,s*2,0,Math.PI*2);g.fill();
+    spark(g,px,py,s,'#ffedad')
+   }
+  }
+  g.restore()
  }
  function cover(g,w,h){
-  background(g,w,h);
+  g.drawImage(backdrop,0,0,w,h);
   if(ready){
-   const f=Math.min(h*.55,w*.7),s=f*.68;
-   renderHero(g,'fir',w*.666,h*.861-f/2,f);
-   renderHero(g,'goat',w*.352,h*.91-s/2,s,true)
+   const f=Math.min(h*.528,w*.664),s=Math.min(h*.35,w*.344);
+   const b=Math.min(h*.246,w*.274),a=Math.min(h*.375,w*.39);
+   renderHero(g,'fir',w*.734,h*.849-f/2,f);
+   renderHero(g,'goat',w*.213,h*.874-s/2,s,true);
+   renderHero(g,'flowers',w*.764,h*.923-b/2,b);
+   renderHero(g,'fire',w*.467,h*.953-a/2,a)
   }
   frame(g,w,h,true)
  }
@@ -131,16 +173,27 @@
   g.clearRect(0,0,w,h);g.imageSmoothingQuality='high';
   if(mode==='home'){cover(g,w,h);return}
   if(mode!=='edit'||!ready)return;
-  if(capture||still)fillPhoto(g,still||video,w,h,!still&&mirror);
+  if(capture)fillPhoto(g,still||video,w,h,!still&&mirror);
+  else if(still)g.drawImage(backdrop,0,0,w,h);
   for(const name of order){
+   if(!items[name].visible)continue;
    const p=bounds(name,w,h);
-   renderHero(g,name,p.x,p.y,p.height,name==='goat'&&p.x<w*.5)
+   renderHero(g,name,p.x,p.y,p.height,name==='goat'&&p.x<w*.5,capture)
   }
   if(framed)frame(g,w,h,false)
  }
  function draw(){
   if(mode==='preview')return;
   const g=view.getContext('2d');paint(g,view.width,view.height,false)
+ }
+ function schedule(){
+  cancelAnimationFrame(anim);
+  if(!ready||!models.fire||quiet||document.hidden||mode==='preview'||mode==='edit'&&!items.fire?.visible)return;
+  function tick(now){
+   if(now-time>=48&&!working){time=now;draw()}
+   anim=requestAnimationFrame(tick)
+  }
+  anim=requestAnimationFrame(tick)
  }
  function layout(){
   const w=$('space').clientWidth,h=$('space').clientHeight;
@@ -150,11 +203,17 @@
   const width=Math.min(w,h*ratio),height=width/ratio;
   Object.assign($('card').style,{width:width+'px',height:height+'px'});
   const scale=Math.min(2,window.devicePixelRatio||1,1350/Math.max(width,height));
-  view.width=Math.round(width*scale);view.height=Math.round(height*scale);draw()
+  view.width=Math.round(width*scale);view.height=Math.round(height*scale);
+  backdrop.width=view.width;backdrop.height=view.height;
+  if(mode==='home')background(backdrop.getContext('2d'),view.width,view.height);
+  if(mode==='edit'&&still)fillPhoto(backdrop.getContext('2d'),still,view.width,view.height,false);
+  draw()
  }
  function edit(source){
   input=source;setMode('edit');$('info').textContent=normal;
-  $('flip').disabled=false;reset();layout()
+  $('flip').disabled=false;
+  if(!items.goat)reset();
+  layout();schedule()
  }
  async function openCamera(side){
   if(!ready)return;
@@ -226,7 +285,7 @@
   catch(err){if(err.name!=='AbortError')$('notice').textContent='Нажми «Скачать» или удерживай снимок для сохранения.'}
  };
  $('again').onclick=()=>{if(still){forget();setMode('edit');$('info').textContent=normal}else openCamera(facing)};
- $('start').onclick=()=>openCamera('user');
+ $('start').onclick=()=>{reset();openCamera('user')};
  $('flip').onclick=()=>{if(!job&&!working&&stream)openCamera(facing==='user'?'environment':'user')};
  $('timer').onclick=()=>{
   if(job||working)return;
@@ -234,16 +293,19 @@
  };
  $('trim').onclick=()=>{framed=!framed;pressed('trim',framed);draw()};
  $('exit').onclick=()=>home();
- $('open').onclick=()=>{$('album').value='';$('album').click()};
+ $('open').onclick=()=>{reset();$('album').value='';$('album').click()};
  $('album').onchange=()=>fromFile($('album').files?.[0]);
  $('shoot').onclick=$('done').onclick=shoot;
- for(const key of Object.keys(images))$(key).onclick=()=>select(key);
+ for(const key of initialOrder)$(key).onclick=()=>{items[key].visible=true;select(key)};
+ $('toggle').onclick=()=>{items[active].visible=!items[active].visible;select(active,false)};
+ $('turn').onclick=()=>{items[active].angle+=Math.PI/6;draw()};
  $('size').oninput=e=>{items[active].size=Number(e.target.value);draw()};
  function point(e){const b=view.getBoundingClientRect();return [(e.clientX-b.left)*view.width/b.width,(e.clientY-b.top)*view.height/b.height]}
  view.onpointerdown=e=>{
   if(!e.isPrimary||mode!=='edit'||working)return;
   const [x,y]=point(e);
   for(const name of order.slice().reverse()){
+   if(!items[name].visible)continue;
    const p=bounds(name,view.width,view.height);
    if(Math.abs(x-p.x)>p.width*.53||Math.abs(y-p.y)>p.height*.53)continue;
    drag={id:e.pointerId,dx:x-p.x,dy:y-p.y};view.setPointerCapture(e.pointerId);select(name);break
@@ -259,11 +321,18 @@
  view.onpointerup=view.onpointercancel=()=>drag=null;
  window.addEventListener('resize',nextPaint);
  if(window.ResizeObserver)new ResizeObserver(nextPaint).observe($('space'));
- document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)home()});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)home();schedule()});
  window.addEventListener('pagehide',()=>home());
- window.addEventListener('pageshow',nextPaint);
+ window.addEventListener('pageshow',()=>{nextPaint();schedule()});
  layout();
- Promise.all(Object.values(images).map(im=>im.decode())).then(()=>{ready=true;home()}).catch(()=>{
+ const loadModel=async name=>{
+  try{models[name]=await window.WinterModels.load(name)}
+  catch(err){console.warn('Model unavailable',name,err)}
+ };
+ Promise.all([...Object.values(images).map(im=>im.decode()),loadModel('fire'),loadModel('flowers')]).then(()=>{
+  ready=true;
+  home(models.fire&&models.flowers?greeting:'Часть предметов не загрузилась. Обнови страницу или снимай с теми, что есть.')
+ }).catch(()=>{
   $('welcome').textContent='Не удалось загрузить героев. Проверь интернет и обнови страницу.';
   $('start').disabled=false;$('start').querySelector('span').textContent='Обновить страницу';$('start').onclick=()=>location.reload()
  })
