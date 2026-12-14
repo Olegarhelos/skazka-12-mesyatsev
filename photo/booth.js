@@ -1,0 +1,270 @@
+'use strict';
+(() => {
+ const $=s=>document.getElementById(s), app=$('app'), video=$('video'), view=$('view');
+ const show=(s,yes)=>$(s).hidden=!yes, clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
+ const images={goat:$('sheep'),fir:$('tree')}, items={};
+ const greeting=$('welcome').textContent, normal='Перетаскивай героев пальцем';
+ let mode='home',input=null,active='goat',mirror=false,ready=false,session=0,ratio=.75;
+ let stream=null,still=null,framed=true,facing='user',timed=false,job=0,working=false;
+ let output=null,blobUrl=null,drag=null,order=['fir','goat'],ticket=0;
+ const nextPaint=()=>{cancelAnimationFrame(ticket);ticket=requestAnimationFrame(layout)};
+ const pressed=(el,yes)=>$(el).setAttribute('aria-pressed',String(yes));
+ function setMode(m){
+  mode=m;app.dataset.state=m;drag=null;
+  show('headline',m==='home');show('home',m==='home');show('editor',m==='edit');show('preview',m==='preview');
+  show('exit',m!=='home');show('trim',m==='edit');
+  show('result',m==='preview');show('video',m==='edit'&&!!stream);
+  for(const key of ['timer','shoot','flip'])show(key,input==='camera');
+  show('done',input==='album');show('countdown',false);nextPaint()
+ }
+ function stop(){
+  session++;clearInterval(job);job=0;working=false;drag=null;
+  if(stream)stream.getTracks().forEach(track=>track.stop());
+  stream=null;video.srcObject=null;video.hidden=true
+ }
+ function forget(){
+  $('result').removeAttribute('src');$('save').removeAttribute('href');
+  if(blobUrl)URL.revokeObjectURL(blobUrl);
+  blobUrl=null;output=null
+ }
+ function home(msg=greeting){
+  stop();forget();still=null;input=null;timed=false;pressed('timer',false);
+  $('timer').querySelector('span').textContent='Таймер';
+  $('welcome').textContent=msg;$('start').disabled=$('open').disabled=!ready;
+  $('start').querySelector('span').textContent=ready?'Включить камеру':'Загружаем героев…';
+  setMode('home')
+ }
+ function select(name){
+  active=name;order=active==='goat'?['fir','goat']:['goat','fir'];
+  for(const key of order)pressed(key,key===active);
+  $('size').value=items[name].size;
+  $('size').setAttribute('aria-label',active==='goat'?'Размер Овечки':'Размер ёлки');
+  draw()
+ }
+ function reset(){
+  items.goat={x:.21,y:.76,size:42};items.fir={x:.81,y:.64,size:77};
+  select('goat')
+ }
+ function frame(g,w,h,cover){
+  const k=Math.min(w,h);
+  g.save();g.lineJoin='round';
+  const L=k*.026;
+  g.strokeStyle='#10233555';g.lineWidth=k*.007;
+  g.strokeRect(L,L,w-L*2,h-L*2);
+  g.strokeStyle='#ffe1a0';g.lineWidth=k*.003;
+  g.strokeRect(L,L,w-L*2,h-L*2);
+  for(let x of [L,w-L])for(let y of [L,h-L])spark(g,x,y,k*.023,'#ffdd91');
+  if(!cover){
+   const label='Двенадцать месяцев  ·  2027';
+   g.font='italic '+Math.round(k*.038)+'px Georgia,serif';
+   g.textBaseline='middle';g.textAlign='center';
+   const q=g.measureText(label).width/2+k*.04;
+   const y=h-k*.055;g.fillStyle='#08293beb';
+   g.beginPath();g.moveTo(w/2-q,y-k*.038);g.lineTo(w/2+q,y-k*.038);
+   g.lineTo(w/2+q+k*.025,y);g.lineTo(w/2+q,y+k*.038);
+   g.lineTo(w/2-q,y+k*.038);g.lineTo(w/2-q-k*.025,y);g.closePath();g.fill();g.stroke();
+   g.fillStyle='#fff3d3';g.fillText(label,w/2,y)
+  }g.restore()
+ }
+ function spark(g,x,y,r,color){
+  g.beginPath();g.fillStyle=color;
+  for(let j=0;j<8;j++){
+   const a=j*Math.PI/4,l=j%2?r*.23:r;
+   g.lineTo(x+l*Math.cos(a),y+l*Math.sin(a)*1.23)
+  }g.fill()
+ }
+ function background(g,w,h){
+  const k=Math.min(w,h);
+  const gradient=g.createLinearGradient(0,0,0,h);
+  ['#04152f','#0c556d','#87d9c7','#2d667f'].forEach((col,i)=>gradient.addColorStop(i/3,col));
+  g.fillStyle=gradient;g.fillRect(0,0,w,h);
+  for(let i=0;i<100;i++){
+   const x=((i*.61803399)%1)*w,y=((i*.372921+i*i*.1371)%1)*h*.78;
+   if(i%7===0)spark(g,x,y,k*.009,'#ffebb6');
+   else{g.fillStyle='#efffff99';g.beginPath();g.arc(x,y,k*(.001+i%3*.0013),0,Math.PI*2);g.fill()}
+  }
+  for(let row=0;row<3;row++){
+   g.fillStyle=['#377f89','#19556d','#0b3a53'][row];
+   for(let i=0;i<26;i++){
+    const x=i*w/25,y=h*(.74+row*.03),size=h*(.12+Math.abs(x/w-.5)*.39+.077*Math.sin(27*i+row));
+    for(let j=0;j<6;j++){
+     const top=y-size*(1-j*.134),r=size*(.074+j*.024);
+     g.beginPath();g.moveTo(x,top);g.lineTo(x-r,top+size*.37);g.lineTo(x+r,top+size*.37);g.fill()
+    }
+   }
+  }
+  const snow=g.createLinearGradient(0,.73*h,0,h);snow.addColorStop(0,'#f1fffc');snow.addColorStop(1,'#739bb8');
+  g.fillStyle=snow;g.beginPath();g.moveTo(0,h*.76);g.quadraticCurveTo(w*.52,h*.83,w,h*.72);g.lineTo(w,h);g.lineTo(0,h);g.fill()
+ }
+ function bounds(name,w,h){
+  const item=items[name],im=images[name],r=im.naturalWidth/im.naturalHeight;
+  const height=item.size/100*Math.min(w,h*.89),width=r*height;
+  const x=clamp(item.x*w,width/2,w-width/2),y=clamp(item.y*h,height/2,h-height/2);
+  return {x,y,width,height}
+ }
+ function renderHero(g,name,x,y,height,flip=false){
+  const im=images[name],width=height*im.naturalWidth/im.naturalHeight;
+  g.save();g.translate(x,y);if(flip)g.scale(-1,1);
+  g.save();g.translate(0,height*.459);g.scale(1,.15);
+  const shade=g.createRadialGradient(0,0,0,0,0,width*.55);
+  shade.addColorStop(0,'#03152e9c');shade.addColorStop(1,'#02152a00');g.fillStyle=shade;
+  g.fillRect(-width*.56,-width*.56,width*1.12,width*1.12);g.restore();
+  g.drawImage(im,-width/2,-height/2,width,height);g.restore()
+ }
+ function cover(g,w,h){
+  background(g,w,h);
+  if(ready){
+   const f=Math.min(h*.55,w*.7),s=f*.68;
+   renderHero(g,'fir',w*.666,h*.861-f/2,f);
+   renderHero(g,'goat',w*.352,h*.91-s/2,s,true)
+  }
+  frame(g,w,h,true)
+ }
+ function fillPhoto(g,img,w,h,reflect){
+  const iw=img.videoWidth||img.naturalWidth,ih=img.videoHeight||img.naturalHeight;
+  if(!iw||!ih)throw Error('missing frame');
+  const z=Math.max(w/iw,h/ih);
+  g.save();if(reflect){g.translate(w,0);g.scale(-1,1)}
+  g.drawImage(img,(w-iw*z)/2,(h-ih*z)/2,iw*z,ih*z);g.restore()
+ }
+ function paint(g,w,h,capture){
+  g.clearRect(0,0,w,h);g.imageSmoothingQuality='high';
+  if(mode==='home'){cover(g,w,h);return}
+  if(mode!=='edit'||!ready)return;
+  if(capture||still)fillPhoto(g,still||video,w,h,!still&&mirror);
+  for(const name of order){
+   const p=bounds(name,w,h);
+   renderHero(g,name,p.x,p.y,p.height,name==='goat'&&p.x<w*.5)
+  }
+  if(framed)frame(g,w,h,false)
+ }
+ function draw(){
+  if(mode==='preview')return;
+  const g=view.getContext('2d');paint(g,view.width,view.height,false)
+ }
+ function layout(){
+  const w=$('space').clientWidth,h=$('space').clientHeight;
+  if(!w||!h)return;
+  if(mode==='home')ratio=Math.min(1.3,w/h);
+  else if(mode==='edit')ratio=still?clamp(still.naturalWidth/still.naturalHeight,.5,2):w/h>1.15?4/3:3/4;
+  const width=Math.min(w,h*ratio),height=width/ratio;
+  Object.assign($('card').style,{width:width+'px',height:height+'px'});
+  const scale=Math.min(2,window.devicePixelRatio||1,1350/Math.max(width,height));
+  view.width=Math.round(width*scale);view.height=Math.round(height*scale);draw()
+ }
+ function edit(source){
+  input=source;setMode('edit');$('info').textContent=normal;
+  $('flip').disabled=false;reset();layout()
+ }
+ async function openCamera(side){
+  if(!ready)return;
+  stop();forget();still=null;const code=session;
+  $('start').disabled=true;$('flip').disabled=true;
+  $('start').querySelector('span').textContent='Подключаем камеру…';
+  $('info').textContent='Подключаем камеру…';
+  let timer=setTimeout(()=>{if(code===session)home('Камера не отвечает. Открой ссылку в Safari или Chrome либо выбери фото.')},22000);
+  try{
+   const src=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:side},width:{ideal:1920},height:{ideal:1440}}});
+   if(session!==code){src.getTracks().forEach(t=>t.stop());return}
+   const track=src.getVideoTracks()[0];
+   stream=src;video.srcObject=stream;video.muted=true;video.hidden=false;
+   await video.play();if(session!==code)return;
+   facing=track.getSettings?.().facingMode||side;mirror=facing==='user';
+   video.style.transform=mirror?'scaleX(-1)':'none';
+   track.onended=()=>{if(session===code)home('Камера отключилась. Включи её ещё раз или выбери фото.')};
+   edit('camera')
+  }catch(err){
+   if(session===code)home(err.name==='NotAllowedError'?'Разреши камеру в настройках сайта или выбери готовое фото.':'Открой ссылку в Safari или Chrome, освободи камеру или выбери фото.')
+  }finally{clearTimeout(timer)}
+ }
+ async function fromFile(file){
+  if(!file)return;
+  stop();const code=session,url=URL.createObjectURL(file);
+  try{
+   const im=new Image();im.src=url;await im.decode();
+   if(code===session){still=im;edit('album')}
+  }catch{if(code===session)home('Не удалось открыть снимок. Попробуй другую фотографию.')}
+  finally{URL.revokeObjectURL(url)}
+ }
+ function snap(){
+  if(mode!=='edit'||working||(!still&&!stream))return;
+  working=true;const code=session;
+  const final=document.createElement('canvas');
+  final.width=Math.round(1920*Math.min(ratio,1));final.height=Math.round(final.width/ratio);
+  try{
+   paint(final.getContext('2d'),final.width,final.height,true);
+   final.toBlob(file=>{
+    if(code!==session)return;
+    if(!file){working=false;$('info').textContent='Попробуй сделать снимок ещё раз.';return}
+    stop();forget();
+    const name='12-mesyatsev-'+Date.now()+'.jpg';
+    blobUrl=URL.createObjectURL(file);$('result').src=blobUrl;
+    $('save').href=blobUrl;$('save').download=name;
+    try{
+     const photo=new File([file],name,{type:'image/jpeg'});
+     if(navigator.share&&navigator.canShare?.({files:[photo]}))output=photo
+    }catch{}
+    show('send',!!output);
+    $('notice').textContent='Можно удержать снимок и сохранить в Фото';
+    $('again').textContent=still?'Изменить':'Ещё снимок';
+    setMode('preview')
+   },'image/jpeg',.94)
+  }catch{working=false;$('info').textContent='Не удалось взять кадр. Попробуй ещё раз.'}
+ }
+ function shoot(){
+  if(job||working||mode!=='edit'||(!still&&!stream))return;
+  if(!timed||still){snap();return}
+  let n=3;show('countdown',true);$('countdown').textContent=n;
+  job=setInterval(()=>{
+   if(--n){$('countdown').textContent=n;return}
+   clearInterval(job);job=0;show('countdown',false);snap()
+  },1000)
+ }
+ $('send').onclick=async()=>{
+  if(!output)return;
+  try{await navigator.share({files:[output]})}
+  catch(err){if(err.name!=='AbortError')$('notice').textContent='Нажми «Скачать» или удерживай снимок для сохранения.'}
+ };
+ $('again').onclick=()=>{if(still){forget();setMode('edit');$('info').textContent=normal}else openCamera(facing)};
+ $('start').onclick=()=>openCamera('user');
+ $('flip').onclick=()=>{if(!job&&!working&&stream)openCamera(facing==='user'?'environment':'user')};
+ $('timer').onclick=()=>{
+  if(job||working)return;
+  timed=!timed;pressed('timer',timed);$('timer').querySelector('span').textContent=timed?'3 сек':'Таймер'
+ };
+ $('trim').onclick=()=>{framed=!framed;pressed('trim',framed);draw()};
+ $('exit').onclick=()=>home();
+ $('open').onclick=()=>{$('album').value='';$('album').click()};
+ $('album').onchange=()=>fromFile($('album').files?.[0]);
+ $('shoot').onclick=$('done').onclick=shoot;
+ for(const key of Object.keys(images))$(key).onclick=()=>select(key);
+ $('size').oninput=e=>{items[active].size=Number(e.target.value);draw()};
+ function point(e){const b=view.getBoundingClientRect();return [(e.clientX-b.left)*view.width/b.width,(e.clientY-b.top)*view.height/b.height]}
+ view.onpointerdown=e=>{
+  if(!e.isPrimary||mode!=='edit'||working)return;
+  const [x,y]=point(e);
+  for(const name of order.slice().reverse()){
+   const p=bounds(name,view.width,view.height);
+   if(Math.abs(x-p.x)>p.width*.53||Math.abs(y-p.y)>p.height*.53)continue;
+   drag={id:e.pointerId,dx:x-p.x,dy:y-p.y};view.setPointerCapture(e.pointerId);select(name);break
+  }
+ };
+ view.onpointermove=e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  const [x,y]=point(e),p=bounds(active,view.width,view.height);
+  items[active].x=clamp(x-drag.dx,p.width/2,view.width-p.width/2)/view.width;
+  items[active].y=clamp(y-drag.dy,p.height/2,view.height-p.height/2)/view.height;
+  draw()
+ };
+ view.onpointerup=view.onpointercancel=()=>drag=null;
+ window.addEventListener('resize',nextPaint);
+ if(window.ResizeObserver)new ResizeObserver(nextPaint).observe($('space'));
+ document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)home()});
+ window.addEventListener('pagehide',()=>home());
+ window.addEventListener('pageshow',nextPaint);
+ layout();
+ Promise.all(Object.values(images).map(im=>im.decode())).then(()=>{ready=true;home()}).catch(()=>{
+  $('welcome').textContent='Не удалось загрузить героев. Проверь интернет и обнови страницу.';
+  $('start').disabled=false;$('start').querySelector('span').textContent='Обновить страницу';$('start').onclick=()=>location.reload()
+ })
+})();

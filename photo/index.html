@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#06263a">
+<meta name="referrer" content="no-referrer">
+<title>Фотозона · Двенадцать месяцев</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
+<symbol id="camera" viewBox="0 0 24 24"><path d="M3 6h4l2-3h6l2 3h4a1.5 1.5 0 0 1 1.5 1.5v11A1.5 1.5 0 0 1 21 20H3a1.5 1.5 0 0 1-1.5-1.5v-11A1.5 1.5 0 0 1 3 6Z"/><circle cx="12" cy="13" r="4.3"/></symbol>
+<symbol id="swap" viewBox="0 0 24 24"><path d="M21 10a9 9 0 0 0-16-4L3 9m0-6v6h6M3 14a9 9 0 0 0 16 4l2-3m0 6v-6h-6"/></symbol>
+<symbol id="image" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="18" rx="3"/><circle cx="8" cy="9" r="2"/><path d="m3 18 5-4 4 3 5-7 5 6"/></symbol>
+<symbol id="watch" viewBox="0 0 24 24"><circle cx="12" cy="14" r="8.5"/><path d="M10 2h4m-2 0v3m9 0-2.5 2.5M12 10v4l3 1"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+<symbol id="share" viewBox="0 0 24 24"><path d="M12 16V2m-5 5 5-5 5 5M6 10H3v12h18V10h-3"/></symbol>
+</defs></svg>
+<main id="app" data-state="home">
+ <header><button class="icon" id="exit" aria-label="Закрыть фото и вернуться" hidden><svg><use href="#close"/></svg></button><span>Двенадцать месяцев</span><button class="icon" id="trim" title="Рамка" aria-pressed="true" hidden>Рамка</button></header>
+ <div id="space">
+  <div id="card">
+   <video id="video" autoplay playsinline muted hidden></video>
+   <canvas id="view" aria-label="Овечка и ёлка с подарками"></canvas>
+   <img id="result" alt="Ваш снимок с Овечкой и ёлкой" hidden>
+   <div id="headline"><div>Фотозона</div><h1>В гостях<br><em>у сказки</em></h1></div>
+   <output id="countdown" hidden></output>
+  </div>
+ </div>
+ <section id="home">
+  <p id="welcome" aria-live="polite">Сфотографируйся с Овечкой и нарядной ёлкой</p>
+  <button id="start" class="primary" disabled><svg><use href="#camera"/></svg><span>Загружаем героев…</span></button>
+  <button id="open" class="secondary" disabled><svg><use href="#image"/></svg>Выбрать фото</button>
+  <input id="album" type="file" accept="image/*" hidden>
+  <small>Снимки остаются на твоём устройстве</small>
+ </section>
+ <section id="editor" hidden>
+  <p id="info" role="status">Перетаскивай героев пальцем</p>
+  <div class="adjust">
+   <button id="goat" aria-pressed="true">Овечка</button><button id="fir" aria-pressed="false">Ёлка</button>
+   <span>−</span><input type="range" id="size" aria-label="Размер героя" min="16" max="92" value="41"><span>+</span>
+  </div>
+  <div class="controls">
+   <button id="timer" aria-pressed="false"><svg><use href="#watch"/></svg><span>Таймер</span></button>
+   <button id="shoot" aria-label="Сделать снимок"><svg><use href="#camera"/></svg></button>
+   <button id="flip"><svg><use href="#swap"/></svg><span>Сменить</span></button>
+   <button id="done" class="primary" hidden>Готово</button>
+  </div>
+ </section>
+ <section id="preview" hidden>
+  <p id="notice" role="status">Можно удержать снимок и сохранить в Фото</p>
+  <div class="row"><a id="save" class="primary" download="12-mesyatsev.jpg">Скачать</a><button id="send" class="secondary" hidden><svg><use href="#share"/></svg>Поделиться</button></div>
+  <button id="again" class="secondary">Ещё снимок</button>
+ </section>
+</main>
+<img alt="" hidden id="tree" src="fir.png"><img alt="" hidden id="sheep" src="goat.png">
+<script src="booth.js"></script>
+</body></html>
