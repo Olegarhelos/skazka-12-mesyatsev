@@ -3,11 +3,15 @@
  const $=s=>document.getElementById(s), app=$('app'), video=$('video'), view=$('view');
  const show=(s,yes)=>$(s).hidden=!yes, clamp=(x,min,max)=>Math.max(min,Math.min(max,x));
  const images={goat:$('sheep'),fir:$('tree')}, items={},models={};
- const names={goat:'Овечка',fir:'Ёлка',fire:'Костёр',flowers:'Подснежники'};
- const initialOrder=['fir','goat','flowers','fire'];
+ const names={goat:'Овечка',fir:'Ёлка',fire:'Костёр',flowers:'Подснежники',months:'Братья'};
+ const initialOrder=['fir','months','goat','flowers','fire'];
+ let who=-1,group,portrait;
  const greeting=$('welcome').textContent, normal=$('info').textContent;
  const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const backdrop=document.createElement('canvas');
+ const hit=document.createElement('canvas');
+ hit.width=hit.height=1;
+ const sample=hit.getContext('2d',{willReadFrequently:true});
  let time=0,anim=0;
  let mode='home',input=null,active='goat',mirror=false,ready=false,session=0,ratio=.75;
  let stream=null,still=null,framed=true,facing='user',timed=false,job=0,working=false;
@@ -48,21 +52,28 @@
    $(key).disabled=!images[key]&&!models[key]
   }
   const item=items[name];
+  const all=name==='months'&&who===-1;
+  $('size').min=all?34:16;$('size').max=all?100:92;
   $('size').value=item.size;
   $('size').setAttribute('aria-label','Размер · '+names[name]);
   $('size').disabled=!item.visible;
   $('toggle').textContent=item.visible?'Скрыть':'Показать';
-  show('turn',!!models[name]);
+  show('turn',!!models[name]&&!all);
   $('turn').disabled=!item.visible;
   draw();schedule()
  }
  function reset(){
   order=initialOrder.slice();
-  items.goat={x:.178,y:null,floor:.907,size:33,visible:true};
-  items.fir={x:.78,y:null,floor:.862,size:65,visible:true};
-  items.fire={x:.455,y:null,floor:.924,size:39,visible:true,angle:.19};
-  items.flowers={x:.727,y:null,floor:.918,size:26,visible:true,angle:.23};
-  select(models.fire?'fire':'goat',false)
+  who=-1;$('who').value='-1';
+  const brothers=!!models.months;
+  group={x:.5,y:null,floor:.91,size:96,visible:brothers,angle:0};
+  portrait={x:.31,y:null,floor:.868,size:61,visible:true,angle:.15};
+  items.months=group;
+  items.goat={x:brothers?.154:.178,y:null,floor:.907,size:brothers?21:33,visible:true};
+  items.fir={x:brothers?.815:.78,y:null,floor:.862,size:brothers?61:65,visible:true};
+  items.fire={x:brothers?.5:.455,y:null,floor:.924,size:brothers?34:39,visible:true,angle:.19};
+  items.flowers={x:brothers?.84:.727,y:null,floor:.918,size:brothers?22:26,visible:true,angle:.23};
+  select(brothers?'months':models.fire?'fire':'goat',false)
  }
  function frame(g,w,h,cover){
   const k=Math.min(w,h);
@@ -116,15 +127,24 @@
   g.fillStyle=snow;g.beginPath();g.moveTo(0,h*.76);g.quadraticCurveTo(w*.52,h*.83,w,h*.72);g.lineTo(w,h);g.lineTo(0,h);g.fill()
  }
  function bounds(name,w,h){
-  const item=items[name],im=images[name],r=im?im.naturalWidth/im.naturalHeight:1;
-  const height=item.size/100*Math.min(w,h*.89),width=r*height;
-  const x=clamp(item.x*w,width/2,w-width/2),y=clamp(item.y===null?item.floor*h-height/2:item.y*h,height/2,h-height/2);
+  const item=items[name],im=images[name],k=Math.min(w,h*.89);
+  const all=name==='months'&&who===-1;
+  const r=im?im.naturalWidth/im.naturalHeight:all?2.5:name==='months'?.7:1;
+  const height=item.size/100*(all?Math.min(w,h*1.25)/r:k),width=r*height;
+  const behindGroup=name==='fir'&&who===-1&&items.months.visible;
+  const floor=(behindGroup?.78:item.floor)*h-(all?.13*k:0);
+  const x=clamp(item.x*w,width/2,w-width/2),y=clamp(item.y===null?floor-height/2:item.y*h,height/2,h-height/2);
   return {x,y,width,height}
  }
+ function sprite(name,capture){
+  const which=mode==='home'?-1:who;
+  const angle=mode==='home'&&name==='months'?0:items[name]?.angle??.19;
+  return images[name]||models[name]?.render(time,angle,capture,which)
+ }
  function renderHero(g,name,x,y,height,flip=false,capture=false){
-  const im=images[name]||models[name]?.render(time,items[name]?.angle||.19,capture);
+  const im=sprite(name,capture);
   if(!im)return;
-  const width=images[name]?height*im.naturalWidth/im.naturalHeight:height;
+  const width=height*(images[name]?im.naturalWidth/im.naturalHeight:im.width/im.height);
   g.save();g.translate(x,y);if(flip)g.scale(-1,1);
   if(name==='fire'){
    const flicker=.91+.06*Math.sin(time*.013)+.03*Math.cos(time*.021);
@@ -133,10 +153,14 @@
    glow.addColorStop(0,'#ffdb78d1');glow.addColorStop(.4,'#ff8e264c');glow.addColorStop(1,'#ff710000');
    g.fillStyle=glow;g.fillRect(-r,-r,2*r,2*r);g.restore()
   }
-  g.save();g.translate(0,height*(name==='fire'?.401:.459));g.scale(1,.15);
-  const shade=g.createRadialGradient(0,0,0,0,0,width*.55);
-  shade.addColorStop(0,'#03152e9c');shade.addColorStop(1,'#02152a00');g.fillStyle=shade;
-  g.fillRect(-width*.56,-width*.56,width*1.12,width*1.12);g.restore();
+  const all=name==='months'&&(mode==='home'||who===-1);
+  const radius=width*(all?.206:.55);
+  for(const offset of all?[-.297,.297]:[0]){
+   g.save();g.translate(offset*width,height*(name==='fire'?.401:.459));g.scale(1,.15);
+   const shade=g.createRadialGradient(0,0,0,0,0,radius);
+   shade.addColorStop(0,'#03152e9c');shade.addColorStop(1,'#02152a00');g.fillStyle=shade;
+   g.fillRect(-radius,-radius,2*radius,2*radius);g.restore()
+  }
   g.drawImage(im,-width/2,-height/2,width,height);
   if(name==='fire'){
    for(let i=0;i<10;i++){
@@ -152,7 +176,14 @@
  }
  function cover(g,w,h){
   g.drawImage(backdrop,0,0,w,h);
-  if(ready){
+  if(ready&&models.months){
+   const k=Math.min(w,h*.89),m=Math.min(w*.39,h*.426);
+   renderHero(g,'fir',w*.80,h*.79-k*.31,k*.62);
+   renderHero(g,'months',w*.5,h*.824-m/2,m);
+   renderHero(g,'goat',w*.149,h*.94-k*.123,k*.246,true);
+   renderHero(g,'flowers',w*.855,h*.946-k*.117,k*.234);
+   renderHero(g,'fire',w*.50,h*.96-k*.2,k*.4)
+  }else if(ready){
    const f=Math.min(h*.528,w*.664),s=Math.min(h*.35,w*.344);
    const b=Math.min(h*.246,w*.274),a=Math.min(h*.375,w*.39);
    renderHero(g,'fir',w*.734,h*.849-f/2,f);
@@ -296,20 +327,44 @@
  $('open').onclick=()=>{reset();$('album').value='';$('album').click()};
  $('album').onchange=()=>fromFile($('album').files?.[0]);
  $('shoot').onclick=$('done').onclick=shoot;
- for(const key of initialOrder)$(key).onclick=()=>{items[key].visible=true;select(key)};
+ for(const key of initialOrder)$(key).onclick=()=>{items[key].visible=true;select(key,key!=='months')};
+ $('who').onchange=e=>{
+  who=Number(e.target.value);
+  portrait.angle=.15;
+  items.months=who===-1?group:portrait;
+  items.months.visible=true;
+  // Keep the tree behind the new cast and the small props in front.
+  order=['fir','months',...order.filter(key=>key!=='months'&&key!=='fir')];
+  select('months',false)
+ };
  $('toggle').onclick=()=>{items[active].visible=!items[active].visible;select(active,false)};
  $('turn').onclick=()=>{items[active].angle+=Math.PI/6;draw()};
  $('size').oninput=e=>{items[active].size=Number(e.target.value);draw()};
  function point(e){const b=view.getBoundingClientRect();return [(e.clientX-b.left)*view.width/b.width,(e.clientY-b.top)*view.height/b.height]}
- view.onpointerdown=e=>{
-  if(!e.isPrimary||mode!=='edit'||working)return;
-  const [x,y]=point(e);
+ // A tap in a transparent corner of a sprite should reach the figure behind it.
+ function targetAt(x,y){
+  let fallback=null;
   for(const name of order.slice().reverse()){
    if(!items[name].visible)continue;
    const p=bounds(name,view.width,view.height);
-   if(Math.abs(x-p.x)>p.width*.53||Math.abs(y-p.y)>p.height*.53)continue;
-   drag={id:e.pointerId,dx:x-p.x,dy:y-p.y};view.setPointerCapture(e.pointerId);select(name);break
+   const u=(x-p.x)/p.width,v=(y-p.y)/p.height;
+   if(Math.abs(u)>.53||Math.abs(v)>.53)continue;
+   if(name==='months'&&who===-1&&Math.abs(u)<.12)continue;
+   if(!fallback)fallback={name,p};
+   const im=sprite(name,false);
+   const sx=.5+(name==='goat'&&p.x<view.width*.5?-u:u);
+   sample.clearRect(0,0,1,1);
+   sample.drawImage(im,Math.floor(sx*im.width),Math.floor((v+.5)*im.height),1,1,0,0,1,1);
+   if(sample.getImageData(0,0,1,1).data[3]>32)return {name,p}
   }
+  return fallback
+ }
+ view.onpointerdown=e=>{
+  if(!e.isPrimary||mode!=='edit'||working)return;
+  const [x,y]=point(e),target=targetAt(x,y);
+  if(!target)return;
+  const {name,p}=target;
+  drag={id:e.pointerId,dx:x-p.x,dy:y-p.y};view.setPointerCapture(e.pointerId);select(name)
  };
  view.onpointermove=e=>{
   if(!drag||drag.id!==e.pointerId)return;
@@ -329,9 +384,10 @@
   try{models[name]=await window.WinterModels.load(name)}
   catch(err){console.warn('Model unavailable',name,err)}
  };
- Promise.all([...Object.values(images).map(im=>im.decode()),loadModel('fire'),loadModel('flowers')]).then(()=>{
+ Promise.all([...Object.values(images).map(im=>im.decode()),loadModel('fire'),loadModel('flowers'),loadModel('months')]).then(()=>{
   ready=true;
-  home(models.fire&&models.flowers?greeting:'Часть предметов не загрузилась. Обнови страницу или снимай с теми, что есть.')
+  show('brothers',!!models.months);
+  home(models.fire&&models.flowers&&models.months?greeting:'Часть предметов не загрузилась. Обнови страницу или снимай с теми, что есть.')
  }).catch(()=>{
   $('welcome').textContent='Не удалось загрузить героев. Проверь интернет и обнови страницу.';
   $('start').disabled=false;$('start').querySelector('span').textContent='Обновить страницу';$('start').onclick=()=>location.reload()

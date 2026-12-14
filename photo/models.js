@@ -1,5 +1,5 @@
 'use strict';
-// Small software 3D renderer for the two vertex-coloured assets in winter/models.
+// Small software 3D renderer for the vertex-coloured assets in winter/models.
 // The camera and the JPEG compositor can use the same pose even without WebGL.
 (function(root){
  const types={5121:Uint8Array,5123:Uint16Array,5126:Float32Array};
@@ -8,7 +8,7 @@
   if(header.getUint32(0,true)!==0x46546c67)throw Error('Expected GLB');
   const end=20+header.getUint32(12,true);
   const g=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,20,end-20)));
-  // Both bundled files use packed attributes, identity parents and linear tracks.
+  // Bundled files use packed attributes, identity parents and linear tracks.
   function field(i){
    const a=g.accessors[i],v=g.bufferViews[a.bufferView],n={SCALAR:1,VEC3:3,VEC4:4}[a.type];
    return new types[a.componentType](bytes,end+8+(v.byteOffset||0)+(a.byteOffset||0),n*a.count)
@@ -36,18 +36,20 @@
   });
   return {meshes:faces.filter(Boolean),animate:t=>{for(const tr of tracks)tr(t)}}
  }
- function project(mesh,size,fire,angle){
-  const {vertices:xyz,normals,tints,deltas,scale,translation,weights,projected:v,light:c}=mesh;
-  const pitch=fire?.256:.21,ca=Math.cos(angle),sa=Math.sin(angle),cp=Math.cos(pitch),sp=Math.sin(pitch);
-  const k=size/(fire?1.218:1.013);
+ function project(mesh,size,fire,angle,pose){
+  const {vertices:xyz,normals,tints,deltas,scale,weights,projected:v,light:c}=mesh;
+  const translation=pose?[0,0,0]:mesh.translation;
+  const pitch=pose?.10:fire?.256:.21,ca=Math.cos(angle),sa=Math.sin(angle),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const k=pose?.k??size/(fire?1.218:1.013);
+  const cx=pose?.x??size*.5,cy=pose?.y??size*(fire?.865:.90),cz=pose?.z??0;
   for(let i=0,j=0;i<xyz.length;i+=3,j+=4){
    let x=xyz[i]*scale[0]+translation[0],y=xyz[i+1]*scale[1]+translation[1],z=xyz[i+2]*scale[2]+translation[2];
    for(let m=0;m<deltas.length;m++){
     const w=weights[m],d=deltas[m];x+=d[i]*w;y+=d[i+1]*w;z+=d[i+2]*w
    }
    const u=x*ca+z*sa,d=z*ca-x*sa;
-   v[i]=size*.5+k*u;v[i+1]=size*(fire?.865:.90)-k*(y*cp-d*sp);
-   v[i+2]=y*sp+d*cp;
+   v[i]=cx+k*u;v[i+1]=cy-k*(y*cp-d*sp);
+   v[i+2]=cz+y*sp+d*cp;
    let key=1,rim=0;
    if(normals){
     const nx=normals[i]*ca+normals[i+2]*sa,ny=normals[i+1],nz=normals[i+2]*ca-normals[i]*sa;
@@ -61,7 +63,7 @@
    }
   }
  }
- function raster(mesh,pixels,zbuffer,size){
+ function raster(mesh,pixels,zbuffer,size,rows=size){
   const v=mesh.projected,c=mesh.light,idx=mesh.indices;
   for(let f=0;f<idx.length;f+=3){
    const a=idx[f]*3,b=idx[f+1]*3,d=idx[f+2]*3;
@@ -69,7 +71,7 @@
    const det=bx*dy-by*dx;
    if(Math.abs(det)<.0001)continue;
    const x0=Math.max(0,Math.ceil(Math.min(x,v[b],v[d]))),x1=Math.min(size-1,Math.floor(Math.max(x,v[b],v[d])));
-   const y0=Math.max(0,Math.ceil(Math.min(y,v[b+1],v[d+1]))),y1=Math.min(size-1,Math.floor(Math.max(y,v[b+1],v[d+1])));
+   const y0=Math.max(0,Math.ceil(Math.min(y,v[b+1],v[d+1]))),y1=Math.min(rows-1,Math.floor(Math.max(y,v[b+1],v[d+1])));
    const uStep=dy/det,vStep=-by/det;
    for(let row=y0;row<=y1;row++){
     let u=((x0-x)*dy-(row-y)*dx)/det,s=((row-y)*bx-(x0-x)*by)/det,p=row*size+x0;
@@ -85,8 +87,31 @@
    }
   }
  }
+ function brothers(meshes){
+  if(meshes.length!==12)throw Error('Expected twelve months');
+  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
+  let selected,angle;
+  function render(t,yaw,quality,which=-1){
+   const all=which===-1;
+   const w=all?(quality?1800:1100):(quality?980:560),h=all?w*.4:w/.7;
+   if(selected===which&&angle===yaw&&canvas.width===w)return canvas;
+   canvas.width=w;canvas.height=h;
+   const frame=ctx.createImageData(w,h),depth=new Float32Array(w*h).fill(-10);
+   const k=all?w/15.85:h/4.16;
+   for(const mesh of all?meshes:[meshes[which]]){
+    const [x,,z]=all?mesh.translation:[0,0,0];
+    // Raise the far side of the circle while keeping faces at eye level.
+    project(mesh,w,false,yaw-x*.034,{k,x:w*.5+x*k,y:h*(all?.914:.95)+z*k*.33,z});
+    raster(mesh,frame.data,depth,w,h)
+   }
+   ctx.putImageData(frame,0,0);selected=which;angle=yaw;
+   return canvas
+  }
+  return {render}
+ }
  function create(name,bytes){
   const fire=name==='fire',data=model(bytes);
+  if(name==='months')return brothers(data.meshes);
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');
   let depth,frame,angle,stamp=-1;
   function render(t,yaw,quality){

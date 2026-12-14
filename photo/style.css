@@ -38,6 +38,8 @@ p{font-size:15px}small{color:#b0cdd5;font-size:12px}
 .cast button[aria-pressed=true]{background:var(--mint)}
 .cast button.off{opacity:.7;text-decoration:line-through}
 .cast button[aria-pressed=true].off{background:#194353;color:var(--snow);border-color:var(--mint)}
+#brothers{grid-template-columns:1fr 2fr}
+#who{min-width:0;border-radius:24px;padding:0 12px;color:var(--gold);border:1px solid #fbd38a8a;background:#0a3045;font:600 16px system-ui;cursor:pointer}
 #turn{color:var(--gold);border-color:#fbd38a8a}
 #toggle{min-width:80px}
 [aria-pressed=true]{background:var(--mint);color:var(--ink)}
@@ -77,5 +79,6 @@ input[type=range]{flex:1;width:0;min-width:42px;margin:0;height:39px;accent-colo
 @media(orientation:landscape) and (max-width:670px){
  .cast{grid-template-columns:1fr 1.35fr}
  .cast button{min-height:32px;font-size:12px}
+ #who{font-size:13px;padding:0 4px}
  .adjust button{padding:0 6px}
 }

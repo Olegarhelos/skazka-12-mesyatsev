@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#06263a">
 <meta name="referrer" content="no-referrer">
 <title>Фотозона · Двенадцать месяцев</title>
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <svg style="position:absolute;width:0;height:0" aria-hidden="true"><defs>
@@ -22,21 +22,31 @@
  <div id="space">
   <div id="card">
    <video id="video" autoplay playsinline muted hidden></video>
-   <canvas id="view" aria-label="Овечка, ёлка, костёр и корзинка подснежников"></canvas>
+   <canvas id="view" aria-label="Братья-месяцы, Овечка, ёлка, костёр и корзинка подснежников"></canvas>
    <img id="result" alt="Готовый снимок из сказки" hidden>
    <div id="headline"><div>Фотозона</div><h1>В гостях<br><em>у сказки</em></h1></div>
    <output id="countdown" hidden></output>
   </div>
  </div>
  <section id="home">
-  <p id="welcome" aria-live="polite">Сфотографируйся с Овечкой у костра или собери свою сказочную сцену</p>
+  <p id="welcome" aria-live="polite">Сфотографируйся со всеми братьями у костра или выбери свой месяц рождения</p>
   <button id="start" class="primary" disabled><svg><use href="#camera"/></svg><span>Загружаем героев…</span></button>
   <button id="open" class="secondary" disabled><svg><use href="#image"/></svg>Выбрать фото</button>
   <input id="album" type="file" accept="image/*" hidden>
   <small>Снимки остаются на твоём устройстве</small>
  </section>
  <section id="editor" hidden>
-  <p id="info" role="status">Перетаскивай предметы пальцем</p>
+  <p id="info" role="status">Перетаскивай героев и предметы пальцем</p>
+  <div class="cast" id="brothers">
+   <button id="months" aria-pressed="false">Братья</button>
+   <select id="who" aria-label="Кто в кадре">
+    <option value="-1">Все 12 месяцев</option>
+    <option value="0">Январь</option><option value="1">Февраль</option><option value="2">Март</option>
+    <option value="3">Апрель</option><option value="4">Май</option><option value="5">Июнь</option>
+    <option value="6">Июль</option><option value="7">Август</option><option value="8">Сентябрь</option>
+    <option value="9">Октябрь</option><option value="10">Ноябрь</option><option value="11">Декабрь</option>
+   </select>
+  </div>
   <div class="cast" role="group" aria-label="Предметы в кадре">
    <button id="goat" aria-pressed="true">Овечка</button>
    <button id="fir" aria-pressed="false">Ёлка</button>
@@ -62,6 +72,6 @@
  </section>
 </main>
 <img alt="" hidden id="tree" src="fir.png"><img alt="" hidden id="sheep" src="goat.png">
-<script src="models.js?v=4"></script>
-<script src="booth.js?v=4"></script>
+<script src="models.js?v=5"></script>
+<script src="booth.js?v=5"></script>
 </body></html>
