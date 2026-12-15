@@ -2,7 +2,43 @@ const fs=require('node:fs'),path=require('node:path'),assert=require('node:asser
 const {WinterModels}=require('../../photo/models.js');
 const fake={createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(f){this.pixels=f.data}};
 global.document={createElement(){return {getContext(){return fake}}}};
+function checkSheep(){
+ const sheep=require('../../photo/sheep.js');
+ const raw=fs.readFileSync(path.join(__dirname,'../../winter/models/goat.glb'));
+ const data=WinterModels.model(raw.buffer.slice(raw.byteOffset,raw.byteOffset+raw.byteLength));
+ const m=data.meshes[0],weights=sheep.prepare(m);
+ assert.equal(data.texture().type,'image/jpeg');
+ const texture={data:new Uint8ClampedArray(4*16*16).fill(152),width:16,height:16};
+ m.texture=texture;
+ const w=289,h=320;
+ const base=sheep.movement(0,10000);
+ sheep.project(m,weights,base,w,h);
+ const start=m.projected.slice();
+ let head=0,tail=0,feet=0;
+ for(let i=0;i<180;i++){
+  const pose=sheep.movement(i*141,i*51%2350);
+  sheep.project(m,weights,pose,w,h);
+  for(let j=0;j<start.length;j+=3){
+   const x=m.projected[j],y=m.projected[j+1];
+   assert.ok(x>0&&x<w&&y>0&&y<h,'Sheep clipped');
+   const delta=Math.max(Math.abs(start[j]-x),Math.abs(start[j+1]-y));
+   if(m.vertices[j+1]<.085)feet=Math.max(feet,delta);
+   if(weights.head[j/3]>.9)head=Math.max(head,delta);
+   if(weights.tail[j/3]>.9)tail=Math.max(tail,delta)
+  }
+ }
+ assert.ok(head>12&&tail>7&&feet<.01);
+ const animal=sheep.create(m,texture);
+ animal.render(900,false);
+ const idle=fake.pixels.slice();
+ animal.greet(900);animal.render(1250,false);
+ assert.notDeepEqual(idle,fake.pixels);
+ animal.render(1250,true);
+ assert.equal(m.blink,0);
+ console.log('Sheep movement, framing and eyes in capture ok')
+}
 async function check(){
+ checkSheep();
  const {GLTFLoader}=await import('three/addons/loaders/GLTFLoader.js');
  const T=await import('three');
  for(const name of ['fire','flowers','months']){

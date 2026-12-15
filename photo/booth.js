@@ -5,8 +5,10 @@
  const images={goat:$('sheep'),fir:$('tree')}, items={},models={};
  const names={goat:'Овечка',fir:'Ёлка',fire:'Костёр',flowers:'Подснежники',months:'Братья'};
  const initialOrder=['fir','months','goat','flowers','fire'];
- let who=-1,group,portrait;
- const greeting=$('welcome').textContent, normal=$('info').textContent;
+ // The illustration is an opt-in comparison. The printed QR keeps the full cast.
+ const sketch=-2,tryJanuary=new URLSearchParams(location.search).has('january');
+ let who=-1,group,portrait,illustration,january=null,sheep=null,coverSheep=null;
+ let greeting=$('welcome').textContent,normal=$('info').textContent;
  const quiet=matchMedia('(prefers-reduced-motion: reduce)').matches;
  const backdrop=document.createElement('canvas');
  const hit=document.createElement('canvas');
@@ -58,21 +60,22 @@
   $('size').setAttribute('aria-label','Размер · '+names[name]);
   $('size').disabled=!item.visible;
   $('toggle').textContent=item.visible?'Скрыть':'Показать';
-  show('turn',!!models[name]&&!all);
+  show('turn',!!models[name]&&!all&&!(name==='months'&&who===sketch));
   $('turn').disabled=!item.visible;
   draw();schedule()
  }
  function reset(){
   order=initialOrder.slice();
-  who=-1;$('who').value='-1';
+  who=january?sketch:-1;$('who').value=String(who);
   const brothers=!!models.months;
   group={x:.5,y:null,floor:.91,size:96,visible:brothers,angle:0};
   portrait={x:.31,y:null,floor:.868,size:61,visible:true,angle:.15};
-  items.months=group;
-  items.goat={x:brothers?.154:.178,y:null,floor:.907,size:brothers?21:33,visible:true};
+  illustration={x:.28,y:null,floor:.868,size:78,visible:true};
+  items.months=january?illustration:group;
+  items.goat={x:january?.77:brothers?.154:.178,y:null,floor:.907,size:january?36:brothers?23:33,visible:true};
   items.fir={x:brothers?.815:.78,y:null,floor:.862,size:brothers?61:65,visible:true};
   items.fire={x:brothers?.5:.455,y:null,floor:.924,size:brothers?34:39,visible:true,angle:.19};
-  items.flowers={x:brothers?.84:.727,y:null,floor:.918,size:brothers?22:26,visible:true,angle:.23};
+  items.flowers={x:january?.14:brothers?.84:.727,y:null,floor:.918,size:brothers?22:26,visible:true,angle:.23};
   select(brothers?'months':models.fire?'fire':'goat',false)
  }
  function frame(g,w,h,cover){
@@ -129,7 +132,7 @@
  function bounds(name,w,h){
   const item=items[name],im=images[name],k=Math.min(w,h*.89);
   const all=name==='months'&&who===-1;
-  const r=im?im.naturalWidth/im.naturalHeight:all?2.5:name==='months'?.7:1;
+  const r=im?im.naturalWidth/im.naturalHeight:all?2.5:name==='months'?(who===sketch?january.naturalWidth/january.naturalHeight:.7):1;
   const height=item.size/100*(all?Math.min(w,h*1.25)/r:k),width=r*height;
   const behindGroup=name==='fir'&&who===-1&&items.months.visible;
   const floor=(behindGroup?.78:item.floor)*h-(all?.13*k:0);
@@ -137,6 +140,8 @@
   return {x,y,width,height}
  }
  function sprite(name,capture){
+  if(name==='goat'&&sheep)return sheep.render(time,capture);
+  if(name==='months'&&january&&(mode==='home'||who===sketch))return january;
   const which=mode==='home'?-1:who;
   const angle=mode==='home'&&name==='months'?0:items[name]?.angle??.19;
   return images[name]||models[name]?.render(time,angle,capture,which)
@@ -144,7 +149,8 @@
  function renderHero(g,name,x,y,height,flip=false,capture=false){
   const im=sprite(name,capture);
   if(!im)return;
-  const width=height*(images[name]?im.naturalWidth/im.naturalHeight:im.width/im.height);
+  const width=height*(im.naturalWidth||im.width)/(im.naturalHeight||im.height);
+  if(mode==='home'&&name==='goat')coverSheep={x,y,width,height};
   g.save();g.translate(x,y);if(flip)g.scale(-1,1);
   if(name==='fire'){
    const flicker=.91+.06*Math.sin(time*.013)+.03*Math.cos(time*.021);
@@ -153,10 +159,10 @@
    glow.addColorStop(0,'#ffdb78d1');glow.addColorStop(.4,'#ff8e264c');glow.addColorStop(1,'#ff710000');
    g.fillStyle=glow;g.fillRect(-r,-r,2*r,2*r);g.restore()
   }
-  const all=name==='months'&&(mode==='home'||who===-1);
+  const all=name==='months'&&(mode==='home'?!january:who===-1);
   const radius=width*(all?.206:.55);
   for(const offset of all?[-.297,.297]:[0]){
-   g.save();g.translate(offset*width,height*(name==='fire'?.401:.459));g.scale(1,.15);
+   g.save();g.translate(offset*width,height*(name==='fire'?.401:im===january?.479:.459));g.scale(1,.15);
    const shade=g.createRadialGradient(0,0,0,0,0,radius);
    shade.addColorStop(0,'#03152e9c');shade.addColorStop(1,'#02152a00');g.fillStyle=shade;
    g.fillRect(-radius,-radius,2*radius,2*radius);g.restore()
@@ -176,7 +182,14 @@
  }
  function cover(g,w,h){
   g.drawImage(backdrop,0,0,w,h);
-  if(ready&&models.months){
+  if(ready&&january){
+   const k=Math.min(w,h*.78),m=Math.min(w*.86,h*.548);
+   renderHero(g,'fir',w*.78,h*.787-k*.32,k*.64);
+   renderHero(g,'months',w*.29,h*.881-m/2,m);
+   renderHero(g,'goat',w*.77,h*.91-k*.193,k*.386);
+   renderHero(g,'flowers',w*.143,h*.948-k*.108,k*.216);
+   renderHero(g,'fire',w*.5,h*.953-k*.186,k*.372)
+  }else if(ready&&models.months){
    const k=Math.min(w,h*.89),m=Math.min(w*.39,h*.426);
    renderHero(g,'fir',w*.80,h*.79-k*.31,k*.62);
    renderHero(g,'months',w*.5,h*.824-m/2,m);
@@ -219,7 +232,9 @@
  }
  function schedule(){
   cancelAnimationFrame(anim);
-  if(!ready||!models.fire||quiet||document.hidden||mode==='preview'||mode==='edit'&&!items.fire?.visible)return;
+  const flame=models.fire&&(mode==='home'||items.fire?.visible);
+  const animal=sheep&&(mode==='home'||items.goat?.visible);
+  if(!ready||(!flame&&!animal)||quiet||document.hidden||mode==='preview')return;
   function tick(now){
    if(now-time>=48&&!working){time=now;draw()}
    anim=requestAnimationFrame(tick)
@@ -327,11 +342,18 @@
  $('open').onclick=()=>{reset();$('album').value='';$('album').click()};
  $('album').onchange=()=>fromFile($('album').files?.[0]);
  $('shoot').onclick=$('done').onclick=shoot;
- for(const key of initialOrder)$(key).onclick=()=>{items[key].visible=true;select(key,key!=='months')};
+ function greet(){
+  if(!quiet&&sheep){time=performance.now();sheep.greet(time);draw()}
+ }
+ for(const key of initialOrder)$(key).onclick=()=>{
+  items[key].visible=true;select(key,key!=='months');
+  if(key==='goat')greet()
+ };
  $('who').onchange=e=>{
   who=Number(e.target.value);
+  if(january&&!items.goat.resized&&items.goat.y===null)items.goat.size=who===-1?22:36;
   portrait.angle=.15;
-  items.months=who===-1?group:portrait;
+  items.months=who===-1?group:who===sketch?illustration:portrait;
   items.months.visible=true;
   // Keep the tree behind the new cast and the small props in front.
   order=['fir','months',...order.filter(key=>key!=='months'&&key!=='fir')];
@@ -339,7 +361,7 @@
  };
  $('toggle').onclick=()=>{items[active].visible=!items[active].visible;select(active,false)};
  $('turn').onclick=()=>{items[active].angle+=Math.PI/6;draw()};
- $('size').oninput=e=>{items[active].size=Number(e.target.value);draw()};
+ $('size').oninput=e=>{items[active].size=Number(e.target.value);items[active].resized=true;draw()};
  function point(e){const b=view.getBoundingClientRect();return [(e.clientX-b.left)*view.width/b.width,(e.clientY-b.top)*view.height/b.height]}
  // A tap in a transparent corner of a sprite should reach the figure behind it.
  function targetAt(x,y){
@@ -360,20 +382,34 @@
   return fallback
  }
  view.onpointerdown=e=>{
-  if(!e.isPrimary||mode!=='edit'||working)return;
+  if(!e.isPrimary||working)return;
+  if(mode==='home'&&coverSheep){
+   const [x,y]=point(e),p=coverSheep;
+   if(Math.abs(x-p.x)<p.width/2&&Math.abs(y-p.y)<p.height/2)greet();
+   return
+  }
+  if(mode!=='edit')return;
   const [x,y]=point(e),target=targetAt(x,y);
   if(!target)return;
   const {name,p}=target;
-  drag={id:e.pointerId,dx:x-p.x,dy:y-p.y};view.setPointerCapture(e.pointerId);select(name)
+  drag={id:e.pointerId,dx:x-p.x,dy:y-p.y,startX:e.clientX,startY:e.clientY,moved:false};
+  view.setPointerCapture(e.pointerId);select(name)
  };
  view.onpointermove=e=>{
   if(!drag||drag.id!==e.pointerId)return;
+  if(!drag.moved&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<5)return;
+  drag.moved=true;
   const [x,y]=point(e),p=bounds(active,view.width,view.height);
   items[active].x=clamp(x-drag.dx,p.width/2,view.width-p.width/2)/view.width;
   items[active].y=clamp(y-drag.dy,p.height/2,view.height-p.height/2)/view.height;
   draw()
  };
- view.onpointerup=view.onpointercancel=()=>drag=null;
+ view.onpointerup=e=>{
+  if(!drag||drag.id!==e.pointerId)return;
+  if(!drag.moved&&active==='goat')greet();
+  drag=null
+ };
+ view.onpointercancel=()=>drag=null;
  window.addEventListener('resize',nextPaint);
  if(window.ResizeObserver)new ResizeObserver(nextPaint).observe($('space'));
  document.addEventListener('visibilitychange',()=>{if(document.hidden&&stream)home();schedule()});
@@ -384,7 +420,24 @@
   try{models[name]=await window.WinterModels.load(name)}
   catch(err){console.warn('Model unavailable',name,err)}
  };
- Promise.all([...Object.values(images).map(im=>im.decode()),loadModel('fire'),loadModel('flowers'),loadModel('months')]).then(()=>{
+ async function loadSketch(){
+  if(!tryJanuary)return;
+  try{
+   const im=new Image();im.src='january.png';await im.decode();
+   january=im;
+   $('who').add(new Option('Январь · эскиз',String(sketch)),1);
+   $('who').options[2].textContent='Январь · 3D';
+   greeting=quiet?'Сфотографируйся с Январём или сравни его с прежней фигуркой.':'Январь в новом наряде. Коснись овечки, чтобы она поздоровалась!'
+  }catch(err){console.warn('January preview unavailable',err)}
+ }
+ // Keep the PNG available while the 3D mesh is loading or on slower connections.
+ if(!quiet&&window.WinterSheep)window.WinterSheep.load().then(animal=>{
+  sheep=animal;
+  normal='Коснись овечки или перетащи героев';
+  if(mode==='edit')$('info').textContent=normal;
+  if(ready){draw();schedule()}
+ }).catch(err=>console.warn('Using the still sheep',err));
+ Promise.all([...Object.values(images).map(im=>im.decode()),loadModel('fire'),loadModel('flowers'),loadModel('months'),loadSketch()]).then(()=>{
   ready=true;
   show('brothers',!!models.months);
   home(models.fire&&models.flowers&&models.months?greeting:'Часть предметов не загрузилась. Обнови страницу или снимай с теми, что есть.')

@@ -1,5 +1,5 @@
 'use strict';
-// Small software 3D renderer for the vertex-coloured assets in winter/models.
+// Small software 3D renderer for the bundled assets in winter/models.
 // The camera and the JPEG compositor can use the same pose even without WebGL.
 (function(root){
  const types={5121:Uint8Array,5123:Uint16Array,5126:Float32Array};
@@ -10,14 +10,17 @@
   const g=JSON.parse(new TextDecoder().decode(new Uint8Array(bytes,20,end-20)));
   // Bundled files use packed attributes, identity parents and linear tracks.
   function field(i){
-   const a=g.accessors[i],v=g.bufferViews[a.bufferView],n={SCALAR:1,VEC3:3,VEC4:4}[a.type];
+   const a=g.accessors[i],v=g.bufferViews[a.bufferView],n={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[a.type];
    return new types[a.componentType](bytes,end+8+(v.byteOffset||0)+(a.byteOffset||0),n*a.count)
   }
   const faces=g.nodes.map(node=>{
    if(node.mesh==null)return null;
    const p=g.meshes[node.mesh].primitives[0],attr=p.attributes;
    const vertices=field(attr.POSITION);
-   return {vertices,indices:field(p.indices),tints:field(attr.COLOR_0),
+   const skin=node.skin==null?null:g.skins[node.skin];
+   return {vertices,indices:field(p.indices),tints:attr.COLOR_0==null?null:field(attr.COLOR_0),
+    uv:attr.TEXCOORD_0==null?null:field(attr.TEXCOORD_0),
+    rig:skin&&{joints:field(attr.JOINTS_0),weights:field(attr.WEIGHTS_0),names:skin.joints.map(id=>g.nodes[id].name)},
     normals:attr.NORMAL==null?null:field(attr.NORMAL),
     deltas:(p.targets||[]).map(m=>field(m.POSITION)),
     scale:node.scale||[1,1,1],translation:node.translation||[0,0,0],
@@ -34,7 +37,11 @@
     for(let j=0;j<n;j++)record[key][j]=values[i*n+j]*(1-alpha)+values[(i+1)*n+j]*alpha
    }
   });
-  return {meshes:faces.filter(Boolean),animate:t=>{for(const tr of tracks)tr(t)}}
+  function texture(){
+   const image=g.images[0],view=g.bufferViews[image.bufferView];
+   return new Blob([new Uint8Array(bytes,end+8+(view.byteOffset||0),view.byteLength)],{type:image.mimeType})
+  }
+  return {meshes:faces.filter(Boolean),texture,animate:t=>{for(const tr of tracks)tr(t)}}
  }
  function project(mesh,size,fire,angle,pose){
   const {vertices:xyz,normals,tints,deltas,scale,weights,projected:v,light:c}=mesh;
@@ -65,6 +72,7 @@
  }
  function raster(mesh,pixels,zbuffer,size,rows=size){
   const v=mesh.projected,c=mesh.light,idx=mesh.indices;
+  const texture=mesh.texture;
   for(let f=0;f<idx.length;f+=3){
    const a=idx[f]*3,b=idx[f+1]*3,d=idx[f+2]*3;
    const x=v[a],y=v[a+1],bx=v[b]-x,by=v[b+1]-y,dx=v[d]-x,dy=v[d+1]-y;
@@ -81,7 +89,15 @@
      const z=w*v[a+2]+u*v[b+2]+s*v[d+2];
      if(z<=zbuffer[p])continue;
      zbuffer[p]=z;
-     for(let ch=0;ch<3;ch++)pixels[p*4+ch]=w*c[a+ch]+u*c[b+ch]+s*c[d+ch];
+     if(texture){
+      const tx=(w*c[a]+u*c[b]+s*c[d])|0,ty=(w*c[a+1]+u*c[b+1]+s*c[d+1])|0;
+      const off=(ty*texture.width+tx)*4,k=w*c[a+2]+u*c[b+2]+s*c[d+2];
+      const src=texture.data;
+      pixels[p*4]=src[off]*k;
+      pixels[p*4+1]=src[off+1]*k;
+      pixels[p*4+2]=src[off+2]*k;
+      if(mesh.blink>0&&mesh.eye[a/3])mesh.lid(pixels,p*4,a,b,d,w,u,s,k)
+     }else for(let ch=0;ch<3;ch++)pixels[p*4+ch]=w*c[a+ch]+u*c[b+ch]+s*c[d+ch];
      pixels[p*4+3]=255
     }
    }
@@ -138,5 +154,5 @@
   if(!reply.ok)throw Error('Missing '+name);
   return create(name,await reply.arrayBuffer())
  }
- root.WinterModels={load,create}
+ root.WinterModels={load,create,model,raster}
 })(typeof window==='undefined'?module.exports:window);
