@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#071e33">
+<meta name="referrer" content="no-referrer">
+<title>Живой рисунок · Новогодняя ёлка</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute"><defs>
+<symbol id="scan" viewBox="0 0 24 24"><path d="M3 8V5a2 2 0 0 1 2-2h3m8 0h3a2 2 0 0 1 2 2v3m0 8v3a2 2 0 0 1-2 2h-3M8 21H5a2 2 0 0 1-2-2v-3"/><circle cx="12" cy="12" r="5"/><path d="M12 9.7a2.3 2.3 0 0 1 2.3 2.3"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><path d="m6 4 13 8-13 8Z"/></symbol>
+<symbol id="close" viewBox="0 0 24 24"><path d="m5 5 14 14M5 19 19 5"/></symbol>
+<symbol id="note" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9q3 3 0 6m3-9q6 6 0 12"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3zM16 9l6 6m0-6-6 6"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M8 4H4v5m12-5h4v5M8 20H4v-5m12 5h4v-5"/></symbol>
+<symbol id="print" viewBox="0 0 24 24"><path d="M6 9V3h12v6m-12 8H2V9h20v8h-4M6 14h12v7H6z"/></symbol>
+</defs></svg>
+<main id="home">
+ <div class="eyebrow"><span>Двенадцать месяцев · Детский рисунок</span></div>
+ <h1>Живой <em>рисунок</em></h1>
+ <figure>
+  <img id="art" src="preview.jpg" width="540" height="960" alt="Детский рисунок новогодней ёлки с подарками и звездой">
+  <i></i><i></i><i></i><i></i>
+ </figure>
+ <div id="actions">
+  <p id="guide" aria-live="polite">Наведи камеру на рисунок ёлки. Когда весь рисунок попадёт в рамку, он оживёт!</p>
+  <button id="start" class="gold"><svg><use href="#scan"/></svg>Включить камеру</button>
+  <button id="watch"><svg><use href="#play"/></svg>Смотреть без камеры</button>
+  <small>Изображение с камеры остаётся на телефоне</small>
+  <a href="poster.pdf" target="_blank" rel="noopener"><svg><use href="#print"/></svg>Рисунок с QR-кодом для печати A4</a>
+ </div>
+</main>
+<div id="stage" hidden data-mode="search">
+ <video id="camera" playsinline muted autoplay></video>
+ <video id="film" playsinline muted loop preload="none" poster="preview.jpg" src="story.mp4"></video>
+ <div id="sight" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+ <div class="top">
+  <button id="back" aria-label="Закрыть"><svg><use href="#close"/></svg></button>
+  <div id="status" role="status">Включаем камеру…</div>
+ </div>
+ <button id="resume" class="gold" hidden><svg><use href="#play"/></svg>Запустить видео</button>
+ <div class="bottom">
+  <p id="hint">Помести весь рисунок в рамку</p>
+  <button id="sound" aria-label="Включить звук" aria-pressed="false"><svg><use href="#mute"/></svg><span>Без звука</span></button>
+  <button id="large"><svg><use href="#expand"/></svg>На весь экран</button>
+  <button id="again" hidden><svg><use href="#play"/></svg>Сначала</button>
+ </div>
+</div>
+<noscript>Для камеры нужен JavaScript. <a href="story.mp4">Смотреть видео</a></noscript>
+<script src="live.js"></script>
+</body>
+</html>
