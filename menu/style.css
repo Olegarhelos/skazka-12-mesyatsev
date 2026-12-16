@@ -91,9 +91,6 @@ h1{
     grid-template-columns:repeat(2,1fr);
     gap:16px;
   }
-  .card.featured{
-    grid-column:1 / -1;
-  }
 }
 .card{
   display:flex;
